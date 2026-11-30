@@ -10,6 +10,7 @@ import { foldersRouter } from '../folders/folders.routes.ts';
 import { contextKeysRouter } from '../context-keys/context-keys.routes.ts';
 import { experimentsRouter } from '../experiments/experiments.routes.ts';
 import { auditLogsRouter } from '../audit-logs/audit-logs.routes.ts';
+import { goalsRouter } from '../goals/goals.routes.ts';
 
 
 export const projectsRouter = Router();
@@ -50,3 +51,4 @@ projectsRouter.use('/:id/folders', foldersRouter);
 projectsRouter.use('/:id/context-keys', contextKeysRouter);
 projectsRouter.use('/:id/experiments', experimentsRouter);
 projectsRouter.use('/:id/audit-logs', auditLogsRouter);
+projectsRouter.use('/:id/goals', goalsRouter);

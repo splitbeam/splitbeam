@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:3000
+
+### List goals
+GET {{baseUrl}}/projects/2/goals
+
+### Create
+POST {{baseUrl}}/projects/2/goals
+Content-Type: application/json
+
+{ "key": "purchase", "name": "Purchase" }
+
+### Bad key format (expect 400)
+POST {{baseUrl}}/projects/2/goals
+Content-Type: application/json
+
+{ "key": "Purchase!", "name": "Bad" }
+
+### Duplicate key (expect 409 GOAL_EXISTS)
+POST {{baseUrl}}/projects/2/goals
+Content-Type: application/json
+
+{ "key": "purchase", "name": "Purchase again" }
+
+### Rename (use a real id)
+PATCH {{baseUrl}}/projects/2/goals/3
+Content-Type: application/json
+
+{ "name": "Completed purchase" }
+
+### Try to change the key (expect the key to stay the same)
+PATCH {{baseUrl}}/projects/2/goals/3
+Content-Type: application/json
+
+{ "name": "Purchase", "key": "order_completed" }
+
+### Delete (use a real id)
+DELETE {{baseUrl}}/projects/2/goals/3
+
+### Delete a goal from another project (expect 404)
+DELETE {{baseUrl}}/projects/2/goals/999
