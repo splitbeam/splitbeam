@@ -104,7 +104,7 @@ Content-Type: application/json
 
 
 ### Start (draft → running)
-POST {{baseUrl}}/projects/1/experiments/1/status
+POST {{baseUrl}}/projects/2/experiments/7/status
 Content-Type: application/json
 
 { "status": "running" }
@@ -154,7 +154,7 @@ POST {{baseUrl}}/projects/2/experiments/2/archive
 ### It no longer appears in the list, but can still be opened
 GET {{baseUrl}}/projects/2/experiments
 ###
-GET {{baseUrl}}/projects/2/experiments/2
+GET {{baseUrl}}/projects/2/experiments/7
 
 ### Duplicate with a new key (expect 201, a draft with the same variants)
 POST {{baseUrl}}/projects/2/experiments/2/duplicate
@@ -173,3 +173,41 @@ POST {{baseUrl}}/projects/2/experiments/2/duplicate
 Content-Type: application/json
 
 { "key": "new-checkout-button", "environmentId": 4 }
+
+
+
+### Set goals (expect 200, primary first)
+PUT {{baseUrl}}/projects/2/experiments/7/goals
+Content-Type: application/json
+
+{ "goals": [ { "goalId": 5, "isPrimary": true }, { "goalId": 6, "isPrimary": false } ] }
+
+### Clear goals (expect 200, empty list)
+PUT {{baseUrl}}/projects/2/experiments/7/goals
+Content-Type: application/json
+
+{ "goals": [] }
+
+### Two primaries (expect 400)
+PUT {{baseUrl}}/projects/2/experiments/7/goals
+Content-Type: application/json
+
+{ "goals": [ { "goalId": 3, "isPrimary": true }, { "goalId": 5, "isPrimary": true } ] }
+
+### Duplicate goal (expect 400)
+PUT {{baseUrl}}/projects/2/experiments/10/goals
+Content-Type: application/json
+
+{ "goals": [ { "goalId": 3, "isPrimary": true }, { "goalId": 3, "isPrimary": false } ] }
+
+### Unknown or other project's goal (expect 400 GOAL_NOT_FOUND with goalIds)
+PUT {{baseUrl}}/projects/2/experiments/7/goals
+Content-Type: application/json
+
+{ "goals": [ { "goalId": 999, "isPrimary": true } ] }
+
+### Running experiment (use a running experiment's id, expect 409 EXPERIMENT_LOCKED)
+PUT {{baseUrl}}/projects/2/experiments/7/goals
+Content-Type: application/json
+
+{ "goals": [ { "goalId": 3, "isPrimary": true } ] }

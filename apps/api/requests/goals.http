@@ -5,7 +5,7 @@ GET {{baseUrl}}/projects/2/goals
 POST {{baseUrl}}/projects/2/goals
 Content-Type: application/json
 
-{ "key": "purchase", "name": "Purchase" }
+{ "key": "amount_submitted", "name": "Amount Submitted" }
 
 ### Bad key format (expect 400)
 POST {{baseUrl}}/projects/2/goals

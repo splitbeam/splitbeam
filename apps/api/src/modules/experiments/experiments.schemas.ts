@@ -51,7 +51,30 @@ export const replaceVariantsSchema = z
     }
   });
 
-  const scalar = z.union([z.string().min(1).max(200), z.number(), z.boolean()]);
+const experimentGoalInputSchema = z.object({
+  goalId: z.number().int().positive(),
+  isPrimary: z.boolean(),
+});
+
+export const replaceGoalsSchema = z
+  .object({
+    goals: z.array(experimentGoalInputSchema).max(20),
+  })
+  .superRefine(({ goals }, ctx) => {
+    if (goals.length === 0) return; // an empty list is allowed while drafting
+
+    const primaries = goals.filter((goal) => goal.isPrimary).length;
+    if (primaries !== 1) {
+      ctx.addIssue({ code: 'custom', path: ['goals'], message: 'must have exactly one primary goal' });
+    }
+
+    const ids = goals.map((goal) => goal.goalId);
+    if (new Set(ids).size !== ids.length) {
+      ctx.addIssue({ code: 'custom', path: ['goals'], message: 'goals must be unique' });
+    }
+  });
+
+const scalar = z.union([z.string().min(1).max(200), z.number(), z.boolean()]);
 
 const targetingRuleSchema = z
   .object({
