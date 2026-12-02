@@ -1,0 +1,72 @@
+@apiKey = {{$dotenv API_KEY}}
+
+### 1. Valid exposure + conversion (expect accepted 1 and 1)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "exposures": [
+    { "userId": "visitor-1", "experimentKey": "new-checkout-button-v2", "variantKey": "blue", "occurredAt": "{{$datetime iso8601 -5 m}}" }
+  ],
+  "conversions": [
+    { "eventId": "{{$guid}}", "userId": "visitor-1", "goalKey": "purchase", "value": 49.99, "occurredAt": "{{$datetime iso8601}}" }
+  ]
+}
+
+### 2. Same eventId twice (send it twice: accepted both times, but only ONE row in the database)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "conversions": [
+    { "eventId": "11111111-1111-4111-8111-111111111111", "userId": "visitor-2", "goalKey": "purchase", "occurredAt": "{{$datetime iso8601}}" }
+  ]
+}
+
+### 3. Unknown experiment, unknown variant, unknown goal (expect 2 exposures rejected, 1 conversion rejected)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "exposures": [
+    { "userId": "visitor-3", "experimentKey": "does-not-exist", "variantKey": "control", "occurredAt": "{{$datetime iso8601}}" },
+    { "userId": "visitor-3", "experimentKey": "new-checkout-button-v2", "variantKey": "variant-z", "occurredAt": "{{$datetime iso8601}}" }
+  ],
+  "conversions": [
+    { "eventId": "{{$guid}}", "userId": "visitor-3", "goalKey": "no_such_goal", "occurredAt": "{{$datetime iso8601}}" }
+  ]
+}
+
+### 4. Too old: 2 days ago (expect rejected 1)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "exposures": [
+    { "userId": "visitor-4", "experimentKey": "new-checkout-button-v2", "variantKey": "control", "occurredAt": "{{$datetime iso8601 -2 d}}" }
+  ]
+}
+
+### 5. In the future: 3 hours ahead (expect accepted 1, stored with about the current time)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "exposures": [
+    { "userId": "visitor-5", "experimentKey": "new-checkout-button-v2", "variantKey": "control", "occurredAt": "{{$datetime iso8601 3 h}}" }
+  ]
+}
+
+### 6. Bad shape: eventId isn't a UUID (expect 400 for the whole request)
+POST {{baseUrl}}/api/v1/events
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+
+{
+  "conversions": [
+    { "eventId": "not-a-uuid", "userId": "visitor-6",

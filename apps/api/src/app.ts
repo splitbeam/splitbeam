@@ -9,6 +9,7 @@ import { authRouter } from './modules/auth/auth.routes.ts';
 import { configRouter } from './modules/config/config.routes.ts';
 import { healthRouter } from './modules/health/health.routes.ts';
 import { projectsRouter } from './modules/projects/projects.routes.ts';
+import { eventsRouter } from './modules/events/events.routes.ts';
 
 export const app = express();
 
@@ -32,9 +33,11 @@ app.use(cookieParser());
 
 // Routes
 app.use('/api/v1/config', configRouter);
+app.use('/api/v1/events', eventsRouter);
 app.use('/health', healthRouter);
 app.use('/auth', authRouter);
 app.use('/projects', projectsRouter);
+
 
 // Must come after all routes
 app.use(notFoundHandler);

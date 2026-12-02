@@ -8,7 +8,7 @@ GET {{baseUrl}}/projects/2/experiments?environmentId=3
 GET {{baseUrl}}/projects/2/experiments?environmentId=abc
 
 ### One experiment (use a real id, or expect 404)
-GET {{baseUrl}}/projects/2/experiments/1
+GET {{baseUrl}}/projects/2/experiments/7
 
 ### Create (use your real environment and folder ids)
 POST {{baseUrl}}/projects/1/experiments
