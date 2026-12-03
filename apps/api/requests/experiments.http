@@ -211,3 +211,7 @@ PUT {{baseUrl}}/projects/2/experiments/7/goals
 Content-Type: application/json
 
 { "goals": [ { "goalId": 3, "isPrimary": true } ] }
+
+
+### Results for experiment 7 (primary goal)
+GET {{baseUrl}}/projects/2/experiments/7/results

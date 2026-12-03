@@ -8,6 +8,7 @@ import { createExperimentSchema, listExperimentsQuerySchema, replaceTargetingSch
 import { createExperiment, getExperiment, listExperiments, replaceTargeting, replaceVariants, replaceGoals, updateExperiment, archiveExperiment, duplicateExperiment } from './experiments.service.ts';
 import { changeStatusSchema } from './experiments.schemas.ts';
 import { changeStatus } from './experiments.service.ts';
+import { getResults } from './results.service.ts';
 
 export const experimentsRouter = Router({ mergeParams: true });
 
@@ -75,4 +76,9 @@ experimentsRouter.put('/:experimentId/goals', requireProjectRole('member'), asyn
   const { goals } = parseBody(replaceGoalsSchema, req.body);
   const updated = await replaceGoals(req.user!, req.projectId!, experimentIdFrom(req.params.experimentId), goals);
   res.json({ goals: updated });
+});
+
+experimentsRouter.get('/:experimentId/results', requireProjectRole('member'), async (req, res) => {
+  const results = await getResults(req.projectId!, experimentIdFrom(req.params.experimentId));
+  res.json({ results });
 });
