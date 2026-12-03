@@ -1,5 +1,5 @@
 {
-  "name": "@cro-engine/stats-engine",
+  "name": "@splitbeam/stats-engine",
   "version": "0.1.0",
   "description": "Frequentist statistical significance testing (two-proportion z-test) for conversion-rate experiments. Pure, dependency-free.",
   "type": "module",

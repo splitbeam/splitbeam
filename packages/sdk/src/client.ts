@@ -3,15 +3,15 @@ import {
   type AssignmentContext,
   type AssignmentResult,
   type ExperimentConfig,
-} from '@cro-engine/assignment-engine';
+} from '@splitbeam/assignment-engine';
 
 /** Matches the API's per-request limit for each list. */
 const MAX_BATCH_SIZE = 500;
 
-export type CroEngineClientOptions = {
+export type SplitbeamClientOptions = {
   /** A project's API key, from the platform's dashboard. */
   apiKey: string;
-  /** Base URL of the CRO Engine platform, e.g. http://localhost:3000. */
+  /** Base URL of the Splitbeam platform, e.g. http://localhost:3000. */
   apiUrl: string;
   /** How long a fetched config stays fresh before the next assign() call
    * triggers a refetch. Default 30s. */
@@ -38,7 +38,7 @@ const DEFAULT_CACHE_TTL_MS = 30_000;
 /**
  * The local-evaluation client: `assign()` fetches (or reuses a cached copy
  * of) this project's experiment configs, then evaluates bucketing LOCALLY
- * via `assign()` from `@cro-engine/assignment-engine` — there is no network
+ * via `assign()` from `@splitbeam/assignment-engine` — there is no network
  * call to the platform on the common path, only on a cold or stale cache.
  * This is deliberate: a consuming app's page render should never wait on
  * the platform being reachable to decide which variant to show.
@@ -49,7 +49,7 @@ const DEFAULT_CACHE_TTL_MS = 30_000;
  * fresh instance. Lazy-refresh-on-use degrades gracefully instead: a cold
  * instance just pays one extra fetch on its first call.
  */
-export class CroEngineClient {
+export class SplitbeamClient {
   private readonly apiKey: string;
   private readonly apiUrl: string;
   private readonly cacheTtlMs: number;
@@ -61,7 +61,7 @@ export class CroEngineClient {
   private queuedExposures: QueuedExposure[] = [];
   private queuedConversions: QueuedConversion[] = [];
 
-  constructor(options: CroEngineClientOptions) {
+  constructor(options: SplitbeamClientOptions) {
     this.apiKey = options.apiKey;
     this.apiUrl = options.apiUrl.replace(/\/+$/, '');
     this.cacheTtlMs = options.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
@@ -88,7 +88,7 @@ export class CroEngineClient {
       const res = await fetch(`${this.apiUrl}/api/v1/config`, {
         headers: { Authorization: `Bearer ${this.apiKey}` },
       });
-      if (!res.ok) throw new Error(`cro-engine: config fetch failed with status ${res.status}`);
+      if (!res.ok) throw new Error(`splitbeam: config fetch failed with status ${res.status}`);
 
       const body = (await res.json()) as { experiments: ExperimentConfig[] };
       this.cachedConfigs = body.experiments;

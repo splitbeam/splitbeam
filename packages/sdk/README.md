@@ -1,7 +1,7 @@
-# @cro-engine/sdk
+# @splitbeam/sdk
 
-The client SDK for the CRO Engine platform — install this in *your* app to
-run experiments defined in your CRO Engine project. This is the piece that
+The client SDK for the Splitbeam platform — install this in *your* app to
+run experiments defined in your Splitbeam project. This is the piece that
 makes the platform something other projects can actually integrate with,
 the way you'd integrate AB Tasty or GrowthBook, rather than a demo you'd
 have to fork.
@@ -10,7 +10,7 @@ have to fork.
 
 This is a thin client around two things: fetching your project's experiment
 config from the platform, and evaluating bucketing **locally** using
-[`@cro-engine/assignment-engine`](../assignment-engine). It is not a
+[`@splitbeam/assignment-engine`](../assignment-engine). It is not a
 reimplementation of the bucketing logic — `assign()` is called directly from
 the engine package, so this SDK gets every correctness property that package
 already has (deterministic hashing, fail-closed targeting, etc.) for free.
@@ -26,9 +26,9 @@ SDKs fetch config periodically, cache it locally, and evaluate bucketing
 in your own process. Only exposure/conversion events flow back to the
 platform, asynchronously.
 
-`CroEngineClient.assign()` follows the same pattern: it fetches (or reuses a
+`SplitbeamClient.assign()` follows the same pattern: it fetches (or reuses a
 cached copy of) your project's config, then calls `assign()` from
-`@cro-engine/assignment-engine` in-process. There's no network call on the
+`@splitbeam/assignment-engine` in-process. There's no network call on the
 common path — only when the cache is cold or has expired.
 
 The cache itself is refreshed **lazily**, checked inside `assign()`, not via
@@ -43,13 +43,13 @@ page that was working a moment ago.
 ## Quickstart
 
 ```bash
-npm install @cro-engine/sdk
+npm install @splitbeam/sdk
 ```
 
 ```typescript
-import { CroEngineClient } from '@cro-engine/sdk';
+import { SplitbeamClient } from '@splitbeam/sdk';
 
-const client = new CroEngineClient({
+const client = new SplitbeamClient({
   apiKey: process.env.CRO_ENGINE_API_KEY!,
   apiUrl: process.env.CRO_ENGINE_API_URL!, // e.g. your platform deployment's URL
 });
@@ -72,7 +72,7 @@ In Next.js, the natural place to call `flush()` is inside `after()` (from
 including sticky-assignment cookies and a flicker-free redirect experiment
 driven entirely by this SDK.
 
-**Keep the API key server-side.** Instantiate `CroEngineClient` in a Server
+**Keep the API key server-side.** Instantiate `SplitbeamClient` in a Server
 Component, Route Handler, or middleware — never in client-side/browser code.
 An API key embedded in browser JS is visible to anyone, letting them send
 arbitrary events under your project's identity. If you need client-triggered
@@ -82,7 +82,7 @@ which then calls the SDK — the same pattern `apps/demo-consumer`'s
 
 ## API
 
-- `new CroEngineClient({ apiKey, apiUrl, cacheTtlMs? })` — `cacheTtlMs` defaults to 30s.
+- `new SplitbeamClient({ apiKey, apiUrl, cacheTtlMs? })` — `cacheTtlMs` defaults to 30s.
 - `client.assign(experimentKey, ctx) => Promise<AssignmentResult>` — fetches/caches config, evaluates locally.
 - `client.getConfig(experimentKey) => Promise<ExperimentConfig | undefined>` — the raw config, same cache as `assign()`. Useful when you need the config itself (e.g. to fingerprint it for a sticky-cookie cache, as the demo consumer app does), not just an assignment decision.
 - `client.trackExposure(userId, experimentKey, variantKey)` — queues, doesn't send.

@@ -1,6 +1,6 @@
 # DESIGN.md
 
-Design decisions and tradeoffs behind the `@cro-engine/*` packages — the
+Design decisions and tradeoffs behind the `@splitbeam/*` packages — the
 engine and SDK. Platform-specific decisions (multi-tenancy, auth,
 deployment scope) live in the [platform repo's own
 DESIGN.md](https://github.com/danish758/platform/blob/main/DESIGN.md).
@@ -85,7 +85,7 @@ should contain.
 QA needs a way to see a specific variant without waiting on real bucketing
 — including previewing a `draft` or `stopped` experiment, or one a
 targeting rule would otherwise exclude them from. This lives in the SDK,
-not hand-rolled per consuming app: `CroEngineClient.assign()` accepts an
+not hand-rolled per consuming app: `SplitbeamClient.assign()` accepts an
 optional `{ forceVariant }`, and short-circuits to it directly — skipping
 status *and* targeting entirely — when it names a real variant on that
 experiment. An unrecognized `forceVariant` (typo, a variant that was since
@@ -132,7 +132,7 @@ stopped experiment stops resolving even for users who already have one.
 
 ## Frequentist z-test, not Bayesian
 
-`@cro-engine/stats-engine` implements a two-proportion z-test — the
+`@splitbeam/stats-engine` implements a two-proportion z-test — the
 industry-standard baseline most teams expect from an A/B report — with
 p-values, a fixed 0.05 significance threshold, and Wald confidence
 intervals. It does not implement Bayesian inference (posterior probability
@@ -166,8 +166,8 @@ comment above `minimumSampleSize()` in `ztest.ts`.
 
 The platform never computes anyone's bucket. It stores experiment config
 and receives events — that's it. The actual assignment decision happens
-inside `@cro-engine/sdk`, running in the *consuming app's* own process,
-calling the same `assign()` from `@cro-engine/assignment-engine` this whole
+inside `@splitbeam/sdk`, running in the *consuming app's* own process,
+calling the same `assign()` from `@splitbeam/assignment-engine` this whole
 project is built around. This mirrors how GrowthBook, Statsig, and
 LaunchDarkly are actually architected: their servers don't decide your
 variant, your SDK does, using a config payload their API handed you. See the
@@ -177,7 +177,7 @@ exposure deduplication).
 
 ## Out of scope (packages/SDK-level)
 
-- **Multi-framework integration helpers.** `@cro-engine/sdk` is
+- **Multi-framework integration helpers.** `@splitbeam/sdk` is
   framework-agnostic (fetch-only, no Next.js-specific APIs in its own
   code), but the only reference integration is Next.js
   (`acme-storefront`) — no dedicated React/Vue/Express helpers.

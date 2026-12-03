@@ -1,5 +1,5 @@
 {
-  "name": "@cro-engine/assignment-engine",
+  "name": "@splitbeam/assignment-engine",
   "version": "0.1.0",
   "description": "Deterministic bucketing, targeting, and assignment for server-side A/B experiments. Pure, dependency-free, runs identically in Node.js, browsers, and edge runtimes.",
   "type": "module",

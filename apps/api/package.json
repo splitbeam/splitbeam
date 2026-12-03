@@ -1,5 +1,5 @@
 {
-  "name": "@cro-engine/api",
+  "name": "@splitbeam/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,9 +9,9 @@
     "typecheck": "tsc --noEmit",
     "migrate": "node --env-file-if-exists=.env src/migrate.ts"
   },
-  "description": "CRO Engine platform API (Express): accounts, projects, experiments, and the config endpoint the SDK calls.",
+  "description": "Splitbeam platform API (Express): accounts, projects, experiments, and the config endpoint the SDK calls.",
   "dependencies": {
-    "@cro-engine/assignment-engine": "*",
+    "@splitbeam/assignment-engine": "*",
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -22,7 +22,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cro-engine/sdk": "^0.1.0",
+    "@splitbeam/sdk": "^0.1.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",

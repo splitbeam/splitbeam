@@ -1,7 +1,7 @@
 {
-  "name": "@cro-engine/sdk",
+  "name": "@splitbeam/sdk",
   "version": "0.1.0",
-  "description": "Client SDK for the CRO Engine platform. Fetches experiment config from a project's API and evaluates bucketing locally via @cro-engine/assignment-engine — no per-request network call to the platform on the common path.",
+  "description": "Client SDK for the Splitbeam platform. Fetches experiment config from a project's API and evaluates bucketing locally via @splitbeam/assignment-engine — no per-request network call to the platform on the common path.",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -23,7 +23,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@cro-engine/assignment-engine": "^0.1.0"
+    "@splitbeam/assignment-engine": "^0.1.0"
   },
   "devDependencies": {
     "tsup": "^8.3.5",

@@ -1,4 +1,4 @@
-import { CroEngineClient } from '@cro-engine/sdk';
+import { SplitbeamClient } from '@splitbeam/sdk';
 
 const apiKey = process.env.DEMO_API_KEY;
 const experimentKey = process.env.DEMO_EXPERIMENT ?? 'new-checkout-button';
@@ -8,7 +8,7 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const client = new CroEngineClient({ apiKey, apiUrl: process.env.DEMO_API_URL ?? 'http://localhost:3000' });
+const client = new SplitbeamClient({ apiKey, apiUrl: process.env.DEMO_API_URL ?? 'http://localhost:3000' });
 
 console.log('--- Mobile visitors (should be assigned) ---');
 for (let i = 1; i <= 10; i++) {
