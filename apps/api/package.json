@@ -12,6 +12,7 @@
   "description": "Splitbeam platform API (Express): accounts, projects, experiments, and the config endpoint the SDK calls.",
   "dependencies": {
     "@splitbeam/assignment-engine": "*",
+    "@splitbeam/stats-engine":"*",
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
