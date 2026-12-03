@@ -1,4 +1,4 @@
-# @cro-engine/stats-engine
+# @splitbeam/stats-engine
 
 Statistical significance testing for conversion-rate (binary) A/B
 experiments. Pure functions, zero dependencies — the normal distribution
@@ -70,7 +70,7 @@ improvement.
 ## API
 
 ```typescript
-import { analyzeExperiment, minimumSampleSize } from '@cro-engine/stats-engine';
+import { analyzeExperiment, minimumSampleSize } from '@splitbeam/stats-engine';
 
 const results = analyzeExperiment(
   { variantKey: 'control', visitors: 1000, conversions: 100 },

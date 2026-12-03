@@ -4,10 +4,11 @@ import { AppError } from '../../lib/errors.ts';
 import { HttpStatus } from '../../lib/http-status.ts';
 import { parseId } from '../../lib/params.ts';
 import { parseBody, parseQuery } from '../../lib/validate.ts';
-import { createExperimentSchema, listExperimentsQuerySchema, replaceTargetingSchema, replaceVariantsSchema ,updateExperimentSchema, duplicateExperimentSchema } from './experiments.schemas.ts';
-import { createExperiment, getExperiment, listExperiments, replaceTargeting, replaceVariants, updateExperiment, archiveExperiment, duplicateExperiment } from './experiments.service.ts';
+import { createExperimentSchema, listExperimentsQuerySchema, replaceTargetingSchema, replaceVariantsSchema, replaceGoalsSchema, updateExperimentSchema, duplicateExperimentSchema } from './experiments.schemas.ts';
+import { createExperiment, getExperiment, listExperiments, replaceTargeting, replaceVariants, replaceGoals, updateExperiment, archiveExperiment, duplicateExperiment } from './experiments.service.ts';
 import { changeStatusSchema } from './experiments.schemas.ts';
 import { changeStatus } from './experiments.service.ts';
+import { getResults } from './results.service.ts';
 
 export const experimentsRouter = Router({ mergeParams: true });
 
@@ -69,4 +70,15 @@ experimentsRouter.post('/:experimentId/duplicate', requireProjectRole('member'),
   const input = parseBody(duplicateExperimentSchema, req.body);
   const experiment = await duplicateExperiment(req.user!, req.projectId!, experimentIdFrom(req.params.experimentId), input);
   res.status(HttpStatus.CREATED).json({ experiment });
+});
+
+experimentsRouter.put('/:experimentId/goals', requireProjectRole('member'), async (req, res) => {
+  const { goals } = parseBody(replaceGoalsSchema, req.body);
+  const updated = await replaceGoals(req.user!, req.projectId!, experimentIdFrom(req.params.experimentId), goals);
+  res.json({ goals: updated });
+});
+
+experimentsRouter.get('/:experimentId/results', requireProjectRole('member'), async (req, res) => {
+  const results = await getResults(req.projectId!, experimentIdFrom(req.params.experimentId));
+  res.json({ results });
 });

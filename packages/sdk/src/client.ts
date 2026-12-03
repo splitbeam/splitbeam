@@ -3,27 +3,42 @@ import {
   type AssignmentContext,
   type AssignmentResult,
   type ExperimentConfig,
-} from '@cro-engine/assignment-engine';
+} from '@splitbeam/assignment-engine';
 
-export type CroEngineClientOptions = {
+/** Matches the API's per-request limit for each list. */
+const MAX_BATCH_SIZE = 500;
+
+export type SplitbeamClientOptions = {
   /** A project's API key, from the platform's dashboard. */
   apiKey: string;
-  /** Base URL of the CRO Engine platform, e.g. http://localhost:3000. */
+  /** Base URL of the Splitbeam platform, e.g. http://localhost:3000. */
   apiUrl: string;
   /** How long a fetched config stays fresh before the next assign() call
    * triggers a refetch. Default 30s. */
   cacheTtlMs?: number;
 };
 
-type QueuedExposure = { userId: string; experimentKey: string; variantKey: string };
-type QueuedConversion = { userId: string; eventName: string; value?: number };
+type QueuedExposure = {
+  userId: string;
+  experimentKey: string;
+  variantKey: string;
+  occurredAt: string;
+};
+
+type QueuedConversion = {
+  eventId: string;
+  userId: string;
+  goalKey: string;
+  value?: number;
+  occurredAt: string;
+};
 
 const DEFAULT_CACHE_TTL_MS = 30_000;
 
 /**
  * The local-evaluation client: `assign()` fetches (or reuses a cached copy
  * of) this project's experiment configs, then evaluates bucketing LOCALLY
- * via `assign()` from `@cro-engine/assignment-engine` — there is no network
+ * via `assign()` from `@splitbeam/assignment-engine` — there is no network
  * call to the platform on the common path, only on a cold or stale cache.
  * This is deliberate: a consuming app's page render should never wait on
  * the platform being reachable to decide which variant to show.
@@ -34,7 +49,7 @@ const DEFAULT_CACHE_TTL_MS = 30_000;
  * fresh instance. Lazy-refresh-on-use degrades gracefully instead: a cold
  * instance just pays one extra fetch on its first call.
  */
-export class CroEngineClient {
+export class SplitbeamClient {
   private readonly apiKey: string;
   private readonly apiUrl: string;
   private readonly cacheTtlMs: number;
@@ -46,7 +61,7 @@ export class CroEngineClient {
   private queuedExposures: QueuedExposure[] = [];
   private queuedConversions: QueuedConversion[] = [];
 
-  constructor(options: CroEngineClientOptions) {
+  constructor(options: SplitbeamClientOptions) {
     this.apiKey = options.apiKey;
     this.apiUrl = options.apiUrl.replace(/\/+$/, '');
     this.cacheTtlMs = options.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
@@ -73,7 +88,7 @@ export class CroEngineClient {
       const res = await fetch(`${this.apiUrl}/api/v1/config`, {
         headers: { Authorization: `Bearer ${this.apiKey}` },
       });
-      if (!res.ok) throw new Error(`cro-engine: config fetch failed with status ${res.status}`);
+      if (!res.ok) throw new Error(`splitbeam: config fetch failed with status ${res.status}`);
 
       const body = (await res.json()) as { experiments: ExperimentConfig[] };
       this.cachedConfigs = body.experiments;
@@ -133,16 +148,36 @@ export class CroEngineClient {
 
   /** Queues an exposure; does not send until flush(). */
   trackExposure(userId: string, experimentKey: string, variantKey: string): void {
-    this.queuedExposures.push({ userId, experimentKey, variantKey });
+    this.queuedExposures.push({
+      userId,
+      experimentKey,
+      variantKey,
+      occurredAt: new Date().toISOString(),
+    });
   }
 
-  /** Queues a conversion; does not send until flush(). */
-  trackConversion(userId: string, eventName: string, value?: number): void {
-    this.queuedConversions.push({ userId, eventName, value });
+  /**
+   * Queues a conversion; does not send until flush(). Each conversion gets a
+   * unique eventId, so a retried request can't be stored twice.
+   */
+  trackConversion(userId: string, goalKey: string, value?: number): void {
+    this.queuedConversions.push({
+      eventId: crypto.randomUUID(),
+      userId,
+      goalKey,
+      value,
+      occurredAt: new Date().toISOString(),
+    });
   }
 
   /**
    * Sends everything queued since the last flush as a single POST. Intended
+   * to be called from a fire-and-forget hook (e.g. Next.js `after()`) so it
+   * never blocks the caller's own response.
+   */
+    /**
+   * Sends everything queued since the last flush, in requests of at most
+   * MAX_BATCH_SIZE exposures and MAX_BATCH_SIZE conversions each. Intended
    * to be called from a fire-and-forget hook (e.g. Next.js `after()`) so it
    * never blocks the caller's own response.
    */
@@ -154,11 +189,21 @@ export class CroEngineClient {
     this.queuedExposures = [];
     this.queuedConversions = [];
 
+    const longest = Math.max(exposures.length, conversions.length);
+    for (let start = 0; start < longest; start += MAX_BATCH_SIZE) {
+      await this.send({
+        exposures: exposures.slice(start, start + MAX_BATCH_SIZE),
+        conversions: conversions.slice(start, start + MAX_BATCH_SIZE),
+      });
+    }
+  }
+
+  private async send(batch: { exposures: QueuedExposure[]; conversions: QueuedConversion[] }): Promise<void> {
     try {
       await fetch(`${this.apiUrl}/api/v1/events`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${this.apiKey}` },
-        body: JSON.stringify({ exposures, conversions }),
+        body: JSON.stringify(batch),
       });
     } catch {
       // Best-effort delivery — a failed event POST should never throw into

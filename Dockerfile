@@ -13,6 +13,7 @@ RUN npm ci
 # 2. Then the rest of the code
 COPY . .
 RUN npm run build --workspace=packages/assignment-engine
+RUN npm run build --workspace=packages/stats-engine
 
 ENV NODE_ENV=production
 WORKDIR /app/apps/api

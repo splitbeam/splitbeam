@@ -1,4 +1,4 @@
-# @cro-engine/assignment-engine
+# @splitbeam/assignment-engine
 
 Deterministic bucketing, targeting, and variant assignment for server-side A/B
 experiments. Pure functions, zero dependencies, no Node-only APIs — runs
@@ -14,7 +14,7 @@ user, which variant do they see (or are they excluded)?*
 It does **not** do:
 - experiment storage/config management (bring your own — JSON file, database, feature-flag service)
 - exposure/conversion logging
-- statistics or significance testing (see [`@cro-engine/stats-engine`](../stats-engine))
+- statistics or significance testing (see [`@splitbeam/stats-engine`](../stats-engine))
 - a UI, an API, or a SDK client — this is the assignment logic underneath one
 
 Think of it as the deterministic core you'd find inside GrowthBook, Statsig,
@@ -23,11 +23,11 @@ or PostHog Experiments, extracted and reimplemented from scratch.
 ## Quickstart
 
 ```bash
-npm install @cro-engine/assignment-engine
+npm install @splitbeam/assignment-engine
 ```
 
 ```typescript
-import { assign, validateConfig, type ExperimentConfig } from '@cro-engine/assignment-engine';
+import { assign, validateConfig, type ExperimentConfig } from '@splitbeam/assignment-engine';
 
 const config: ExperimentConfig = {
   key: 'checkout-flow-v2',

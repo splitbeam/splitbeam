@@ -1,8 +1,8 @@
 {
-  "name": "cro-engine",
+  "name": "splitbeam",
   "private": true,
   "version": "0.1.0",
-  "description": "CRO Engine: the engine packages (assignment-engine, stats-engine, sdk) and the platform API that serves experiment config to them.",
+  "description": "Splitbeam: the engine packages (assignment-engine, stats-engine, sdk) and the platform API that serves experiment config to them.",
   "workspaces": [
     "packages/*",
     "apps/*"

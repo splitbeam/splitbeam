@@ -14,3 +14,16 @@ export const authRateLimit = rateLimit({
     next(new AppError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_REQUESTS', 'Too many attempts, try again later'));
   },
 });
+
+
+// Per API key (environment), for SDK event ingestion. Must run after requireApiKey.
+export const eventsRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 3000,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.environmentId),
+  handler: (req, res, next) => {
+    next(new AppError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_REQUESTS', 'Too many event requests, slow down'));
+  },
+});

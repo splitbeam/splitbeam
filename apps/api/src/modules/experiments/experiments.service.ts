@@ -43,7 +43,16 @@ export async function getExperiment(projectId: number, experimentId: number) {
     [experimentId],
   );
 
-  return { ...experiment, variants };
+    const { rows: goals } = await pool.query(
+    `SELECT g.id, g.key, g.name, eg.is_primary
+     FROM experiment_goals eg
+     JOIN goals g ON g.id = eg.goal_id
+     WHERE eg.experiment_id = $1
+     ORDER BY eg.is_primary DESC, g.key`,
+    [experimentId],
+  );
+
+  return { ...experiment, variants, goals };
 }
 
 export async function createExperiment(
@@ -159,6 +168,85 @@ export async function replaceVariants(
     });
 
     return inserted.sort((a, b) => a.position - b.position);
+  });
+}
+
+export async function replaceGoals(
+  user: { id: number; email: string },
+  projectId: number,
+  experimentId: number,
+  goals: { goalId: number; isPrimary: boolean }[],
+) {
+  return withTransaction(async (client) => {
+    // 1. Find and lock the experiment
+    const { rows: [experiment] } = await client.query(
+      'SELECT id, status, archived_at FROM experiments WHERE id = $1 AND project_id = $2 FOR UPDATE',
+      [experimentId, projectId],
+    );
+
+    if (!experiment) {
+      throw new AppError(HttpStatus.NOT_FOUND, 'EXPERIMENT_NOT_FOUND', 'Experiment not found');
+    }
+    if (experiment.status !== 'draft' || experiment.archived_at) {
+      throw new AppError(HttpStatus.CONFLICT, 'EXPERIMENT_LOCKED', 'Goals can only be changed while the experiment is a draft');
+    }
+
+    // 2. Every goal must exist in this project
+    const goalIds = goals.map((goal) => goal.goalId);
+    const { rows: found } = await client.query(
+      'SELECT id FROM goals WHERE project_id = $1 AND id = ANY($2::bigint[])',
+      [projectId, goalIds],
+    );
+
+    const foundIds = new Set(found.map((row) => row.id));
+    const unknownIds = goalIds.filter((id) => !foundIds.has(id));
+    if (unknownIds.length > 0) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'GOAL_NOT_FOUND', 'Some goals do not exist in this project', {
+        goalIds: unknownIds,
+      });
+    }
+
+    // 3. Current goals, for the audit log
+    const { rows: before } = await client.query(
+      'SELECT goal_id, is_primary FROM experiment_goals WHERE experiment_id = $1 ORDER BY goal_id',
+      [experimentId],
+    );
+
+    // 4. Replace the list
+    await client.query('DELETE FROM experiment_goals WHERE experiment_id = $1', [experimentId]);
+
+    const rows = goals.map((goal) => ({ goal_id: goal.goalId, is_primary: goal.isPrimary }));
+
+    await client.query(
+      `INSERT INTO experiment_goals (experiment_id, project_id, goal_id, is_primary)
+       SELECT $1, $2, g.goal_id, g.is_primary
+       FROM jsonb_to_recordset($3::jsonb) AS g(goal_id bigint, is_primary boolean)`,
+      [experimentId, projectId, JSON.stringify(rows)],
+    );
+
+    await client.query('UPDATE experiments SET updated_at = now() WHERE id = $1', [experimentId]);
+
+    await writeAuditLog(client, {
+      projectId,
+      user,
+      action: 'update',
+      entityType: 'experiment',
+      entityId: experimentId,
+      before: { goals: before },
+      after: { goals: rows },
+    });
+
+    // 5. Return the new list with each goal's key and name
+    const { rows: saved } = await client.query(
+      `SELECT g.id, g.key, g.name, eg.is_primary
+       FROM experiment_goals eg
+       JOIN goals g ON g.id = eg.goal_id
+       WHERE eg.experiment_id = $1
+       ORDER BY eg.is_primary DESC, g.key`,
+      [experimentId],
+    );
+
+    return saved;
   });
 }
 
@@ -371,6 +459,24 @@ export async function changeStatus(
           'EXPERIMENT_NOT_READY',
           'Needs at least 2 variants, exactly one control, and weights summing to 100',
         );
+      }
+
+            // Goals: only checked when starting for the first time
+      if (current.status === 'draft') {
+        const { rows: [goalCheck] } = await client.query(
+          `SELECT count(*) FILTER (WHERE is_primary)::int AS primaries
+           FROM experiment_goals
+           WHERE experiment_id = $1`,
+          [experimentId],
+        );
+
+        if (goalCheck.primaries !== 1) {
+          throw new AppError(
+            HttpStatus.CONFLICT,
+            'EXPERIMENT_NOT_READY',
+            'Needs a primary goal before it can start',
+          );
+        }
       }
     }
 
