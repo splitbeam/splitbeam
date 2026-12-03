@@ -120,6 +120,17 @@ describe('CroEngineClient', () => {
 
     await expect(client.assign('homepage-cta', { userId: 'user-1' })).rejects.toThrow();
   });
+
+  it('splits a large queue into requests of at most 500', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
+    vi.stubGlobal('fetch', fetchMock);
+    const client = new CroEngineClient({ apiKey: 'sk_test', apiUrl: 'https://platform.example' });
+
+    for (let i = 0; i < 1200; i++) client.trackExposure(`user-${i}`, 'homepage-cta', 'control');
+    await client.flush();
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe('CroEngineClient forcing', () => {
@@ -194,8 +205,12 @@ describe('CroEngineClient tracking + flush', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://platform.example/api/v1/events');
     expect(JSON.parse(init.body as string)).toEqual({
-      exposures: [{ userId: 'user-1', experimentKey: 'homepage-cta', variantKey: 'control' }],
-      conversions: [{ userId: 'user-1', eventName: 'purchase_completed', value: 49 }],
+           exposures: [
+        { userId: 'user-1', experimentKey: 'homepage-cta', variantKey: 'control', occurredAt: expect.any(String) },
+      ],
+      conversions: [
+        { eventId: expect.any(String), userId: 'user-1', goalKey: 'purchase_completed', value: 49, occurredAt: expect.any(String) },
+      ],
     });
   });
 
