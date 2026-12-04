@@ -13,6 +13,7 @@ export const authRateLimit = rateLimit({
   handler: (req, res, next) => {
     next(new AppError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_REQUESTS', 'Too many attempts, try again later'));
   },
+    skip: () => process.env.NODE_ENV === 'test',
 });
 
 
@@ -26,4 +27,5 @@ export const eventsRateLimit = rateLimit({
   handler: (req, res, next) => {
     next(new AppError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_REQUESTS', 'Too many event requests, slow down'));
   },
+    skip: () => process.env.NODE_ENV === 'test',
 });
