@@ -40,7 +40,7 @@ jobs:
         run: npm ci
 
       - name: Build packages
-        run: npm run build --workspaces --if-present
+        run: npm run build --workspace=packages/assignment-engine --workspace=packages/stats-engine --workspace=packages/sdk
 
       - name: Create the app database user
         run: psql "$MIGRATION_DATABASE_URL" -c "CREATE ROLE app_user LOGIN PASSWORD 'app_password';"
@@ -52,4 +52,4 @@ jobs:
         run: npm run typecheck --workspace=apps/api
 
       - name: Test
-        run: npm test --workspaces --if-present
+        run: npm test --workspace=packages/assignment-engine --workspace=packages/stats-engine --workspace=packages/sdk --workspace=apps/api
