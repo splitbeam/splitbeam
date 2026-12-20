@@ -1,5 +1,5 @@
 import { Fragment, type FC } from 'react';
-import type { SignificanceResult, VariantStats } from '@cro-engine/stats-engine';
+import type { SignificanceResult, VariantStats } from '@splitbeam/stats-engine';
 import { VERDICT_LABEL_CLASS } from '@/components/stats/VerdictBadge';
 import { seriesColor } from '@/lib/series-colors';
 import { isLowConfidenceSample, pct, verdictFor } from '@/lib/stats-format';

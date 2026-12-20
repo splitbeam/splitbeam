@@ -5,8 +5,15 @@ import { writeAuditLog } from '../../lib/audit.ts';
 
 
 export async function listProjects(userId: number) {
-  const { rows } = await pool.query(
-    `SELECT projects.id, projects.name, memberships.role
+   const { rows } = await pool.query(
+    `SELECT projects.id,
+            projects.name,
+            projects.created_at,
+            memberships.role,
+            (SELECT count(*)::int
+             FROM experiments
+             WHERE experiments.project_id = projects.id
+               AND experiments.archived_at IS NULL) AS experiment_count
      FROM projects
      JOIN memberships ON projects.id = memberships.project_id
      WHERE memberships.user_id = $1

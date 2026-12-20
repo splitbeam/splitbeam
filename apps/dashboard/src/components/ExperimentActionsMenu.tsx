@@ -1,6 +1,6 @@
 'use client';
 
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 import { MoreVertical } from 'lucide-react';
 import { useState } from 'react';
 import { DeleteExperimentButton } from '@/components/DeleteExperimentButton';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { TargetingOperator } from '@cro-engine/assignment-engine';
+import type { TargetingOperator } from '@splitbeam/assignment-engine';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

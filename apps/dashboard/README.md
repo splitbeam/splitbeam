@@ -4,7 +4,7 @@ The control plane for [CRO Engine](https://github.com/danish758/cro-engine),
 a server-side A/B testing platform built from scratch. Sign up, create a
 project, create an experiment through a multistep wizard, get an API key —
 that key is what
-[`@cro-engine/sdk`](https://github.com/danish758/cro-engine/tree/main/packages/sdk)
+[`@splitbeam/sdk`](https://github.com/danish758/cro-engine/tree/main/packages/sdk)
 uses in your own app to fetch config and evaluate bucketing locally.
 
 This app never computes anyone's bucket. It stores experiment config
@@ -63,7 +63,7 @@ npm test
 ```
 
 Covers the admin API's validation (reusing `validateConfig()` from
-`@cro-engine/assignment-engine` — both client- and server-side), and
+`@splitbeam/assignment-engine` — both client- and server-side), and
 exposure deduplication against a throwaway Postgres database dedicated to
 the test run.
 

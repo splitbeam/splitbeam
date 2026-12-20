@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import type { SignificanceResult, VariantStats } from '@cro-engine/stats-engine';
+import type { SignificanceResult, VariantStats } from '@splitbeam/stats-engine';
 import { VerdictBadge } from '@/components/stats/VerdictBadge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { pct } from '@/lib/stats-format';

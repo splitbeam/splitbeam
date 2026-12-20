@@ -2,7 +2,21 @@
 
 import { useState } from 'react';
 
-type ApiErrorBody = { errors?: string[]; error?: string };
+type ApiErrorBody = {
+  error?: {
+    code?: string;
+    message?: string;
+    details?: unknown;
+  };
+};
+
+/** Turns the API's field errors into "field message" strings, the format the forms expect. */
+function fieldErrors(details: unknown): string[] {
+  if (!Array.isArray(details)) return [];
+  return details
+    .filter((d) => typeof d?.field === 'string' && typeof d?.message === 'string')
+    .map((d) => `${d.field} ${d.message}`);
+}
 
 /** Claims the errors it can show elsewhere (e.g. under a form field) and
  * returns the rest, which become this hook's `errors`. */
@@ -40,9 +54,10 @@ export function useApiRequest(): UseApiRequestResult {
     const res = await fetch(input, init);
     const body = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      const { errors: bodyErrors = [], error: bodyError } = body as ApiErrorBody;
-      setErrors(onErrors(bodyErrors.length > 0 ? bodyErrors : [bodyError ?? fallbackError]));
+      if (!res.ok) {
+      const { error: apiError } = body as ApiErrorBody;
+      const fields = fieldErrors(apiError?.details);
+      setErrors(onErrors(fields.length > 0 ? fields : [apiError?.message ?? fallbackError]));
       setPending(false);
       return null;
     }

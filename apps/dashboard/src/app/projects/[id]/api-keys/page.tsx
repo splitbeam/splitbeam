@@ -32,7 +32,7 @@ export default async function ApiKeysPage({ params }: { params: Promise<{ id: st
         <CreateApiKeyForm projectId={id} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Used by <code className="rounded bg-secondary px-1.5 py-0.5">@cro-engine/sdk</code> in a consuming
+        Used by <code className="rounded bg-secondary px-1.5 py-0.5">@splitbeam/sdk</code> in a consuming
         app to fetch this project&apos;s experiment config and send events.
       </p>
 

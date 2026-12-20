@@ -1,4 +1,4 @@
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 import type { FC } from 'react';
 import { Badge, type badgeVariants } from '@/components/ui/badge';
 import type { VariantProps } from 'class-variance-authority';

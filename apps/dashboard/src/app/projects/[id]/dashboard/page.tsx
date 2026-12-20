@@ -1,5 +1,5 @@
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
-import type { SignificanceResult, VariantStats } from '@cro-engine/stats-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
+import type { SignificanceResult, VariantStats } from '@splitbeam/stats-engine';
 import Link from 'next/link';
 import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { StatusBadge } from '@/components/stats/StatusBadge';

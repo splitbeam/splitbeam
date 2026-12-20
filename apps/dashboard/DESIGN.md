@@ -24,8 +24,8 @@ platform at all (see "Control plane, not data plane" below).
 The platform never computes anyone's bucket. It stores experiment config
 (`Experiment` rows) and receives events (`Exposure`/`Conversion` rows via
 `/api/v1/events`) — that's it. The actual assignment decision happens
-inside `@cro-engine/sdk`, running in the *consuming* app's own process,
-calling `assign()` from `@cro-engine/assignment-engine`. This mirrors how
+inside `@splitbeam/sdk`, running in the *consuming* app's own process,
+calling `assign()` from `@splitbeam/assignment-engine`. This mirrors how
 GrowthBook, Statsig, and LaunchDarkly are actually architected: their
 servers don't decide your variant, your SDK does, using a config payload
 their API handed you.

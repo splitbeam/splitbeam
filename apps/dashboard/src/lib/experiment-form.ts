@@ -1,4 +1,4 @@
-import type { TargetingOperator } from '@cro-engine/assignment-engine';
+import type { TargetingOperator } from '@splitbeam/assignment-engine';
 import { OPERATORS_BY_TYPE, type ContextKeyType } from '@/lib/targeting-labels';
 import { EXPERIMENT_KEY_MAX, TARGETING_VALUES_MAX } from '@/lib/validation/limits';
 import { variantListErrors, variantSchema, type VariantFieldErrors } from '@/lib/validation/variants';

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 import type { VariantProps } from 'class-variance-authority';
 import Link from 'next/link';
 import { FC, useMemo, useState } from 'react';

@@ -36,7 +36,7 @@ export function CreateContextKeyForm({ projectId }: { projectId: string }) {
   const onSubmit = handleSubmit(async (values) => {
     const body = await run(
       `/api/projects/${projectId}/context-keys`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) },
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: values.key, name: values.label, type: values.type }), },
       'Failed to create context key',
       assignServerErrors
     );

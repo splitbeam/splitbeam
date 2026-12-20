@@ -1,15 +1,22 @@
+import { notFound } from 'next/navigation';
 import { ContextKeysTable } from '@/components/ContextKeysTable';
 import { CreateContextKeyForm } from '@/components/CreateContextKeyForm';
 import { PageBreadcrumb } from '@/components/PageBreadcrumb';
-import { prisma } from '@/lib/db';
-import { getProjectName } from '@/lib/project-repo';
+import { api } from '@/lib/api';
+import { getProject } from '@/lib/projects';
+import type { ContextKey } from '@/lib/types';
 
 export default async function ContextKeysPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [contextKeys, projectName] = await Promise.all([
-    prisma.contextKey.findMany({ where: { projectId: id }, orderBy: { key: 'asc' } }),
-    getProjectName(id),
+  const [project, { contextKeys }] = await Promise.all([
+    getProject(id),
+    api<{ contextKeys: ContextKey[] }>(`/projects/${id}/context-keys`),
   ]);
+  if (!project) notFound();
+  const projectName = project.name;
+
+  // The table component still uses its old field names
+  const rows = contextKeys.map((k) => ({ id: String(k.id), key: k.key, label: k.name, type: k.type }));
 
   return (
     <div>
@@ -32,7 +39,7 @@ export default async function ContextKeysPage({ params }: { params: Promise<{ id
       </p>
 
       <div className="mt-6">
-        <ContextKeysTable projectId={id} contextKeys={contextKeys} />
+        <ContextKeysTable projectId={id} contextKeys={rows} />
       </div>
     </div>
   );

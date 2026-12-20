@@ -1,4 +1,4 @@
-import { normalCdf } from '@cro-engine/stats-engine';
+import { normalCdf } from '@splitbeam/stats-engine';
 
 export type SrmCheckResult = {
   chiSquare: number;
@@ -17,7 +17,7 @@ const SRM_ALPHA = 0.05;
  * observed visitor counts per variant against what the configured weights
  * predict. A significant mismatch usually means broken assignment or
  * exposure logging for one variant, not a real experiment effect — distinct
- * from the conversion-rate z-test in @cro-engine/stats-engine, which compares
+ * from the conversion-rate z-test in @splitbeam/stats-engine, which compares
  * outcomes, not traffic distribution.
  *
  * Returns null when there isn't enough to test (fewer than two weighted

@@ -1,0 +1,34 @@
+// Shapes of the Splitbeam API's responses.
+// This file grows as we rewire each page.
+
+export type User = {
+  id: number;
+  name: string;
+  email: string;
+};
+
+export type ProjectRole = 'admin' | 'member';
+
+/** One row of GET /projects */
+export type ProjectSummary = {
+  id: number;
+  name: string;
+  created_at: string;
+  role: ProjectRole;
+  experiment_count: number;
+};
+
+/** GET /projects/:id */
+export type Project = {
+  id: number;
+  name: string;
+  role: ProjectRole;
+};
+
+/** One row of GET /projects/:id/context-keys */
+export type ContextKey = {
+  id: number;
+  key: string;
+  name: string | null; // null for keys created before names existed
+  type: 'string' | 'number' | 'boolean';
+};

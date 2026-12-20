@@ -1,4 +1,4 @@
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 import type { FC } from 'react';
 import { STATUS_DOT_CLASS } from '@/components/stats/StatusBadge';
 import { cn } from '@/lib/utils';

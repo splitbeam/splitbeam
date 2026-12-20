@@ -6,7 +6,7 @@ import { HttpStatus } from '../../lib/http-status.ts';
 
 export async function listContextKeys(projectId: number) {
   const { rows } = await pool.query(
-    'SELECT id, key, type FROM context_keys WHERE project_id = $1 ORDER BY key',
+    'SELECT id, key, name, type FROM context_keys WHERE project_id = $1 ORDER BY key',
     [projectId],
   );
   return rows;
@@ -15,14 +15,14 @@ export async function listContextKeys(projectId: number) {
 export async function createContextKey(
   user: { id: number; email: string },
   projectId: number,
-  input: { key: string; type: string },
+  input: { key: string; name:string; type: string },
 ) {
   try {
     return await withTransaction(async (client) => {
       const { rows: [contextKey] } = await client.query(
-        `INSERT INTO context_keys (project_id, key, type) VALUES ($1, $2, $3)
-         RETURNING id, key, type`,
-        [projectId, input.key, input.type],
+        `INSERT INTO context_keys (project_id, key, name, type) VALUES ($1, $2, $3, $4)
+         RETURNING id, key, name, type`,
+        [projectId, input.key,input.name, input.type],
       );
 
       await writeAuditLog(client, {

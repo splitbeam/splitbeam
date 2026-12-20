@@ -1,26 +1,22 @@
-import { FlaskConical, KeyRound } from 'lucide-react';
 import Link from 'next/link';
+import { FlaskConical, ShieldCheck } from 'lucide-react';
+import { api } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
+import type { ProjectSummary } from '@/lib/types';
 import { NewProjectDialog } from '@/components/NewProjectDialog';
 import { ProjectCardMenu } from '@/components/ProjectCardMenu';
-import { getCurrentAccount } from '@/lib/authz';
 import { getAvatarColor, getInitials } from '@/lib/avatar-color';
-import { prisma } from '@/lib/db';
 import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
-  const account = await getCurrentAccount();
-  // Middleware already gates this route; account is non-null in practice.
-  // Guarded here too rather than asserting, in case a session expired
-  // between the middleware check and this render.
-  if (!account) return null;
+  const user = await getCurrentUser();
+  // The projects layout already redirects logged-out users; this is a safety net.
+  if (!user) return null;
 
-  const projects = await prisma.project.findMany({
-    where: { accountId: account.id },
-    orderBy: { createdAt: 'desc' },
-    include: { _count: { select: { experiments: true, apiKeys: true } } },
-  });
+  const { projects } = await api<{ projects: ProjectSummary[] }>('/projects');
+
 
   return (
     <main className="mx-auto w-full max-w-5xl overflow-y-auto px-6 py-12">
@@ -45,14 +41,14 @@ export default async function ProjectsPage() {
               key={project.id}
               className="group relative flex min-h-[132px] flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-ring/40"
             >
-              <ProjectCardMenu projectId={project.id} projectName={project.name} />
+              <ProjectCardMenu projectId={String(project.id)} projectName={project.name} />
 
               <Link href={`/projects/${project.id}`} className="flex flex-1 flex-col">
                 <div className="flex items-center gap-3 pr-16">
                   <span
                     className={cn(
                       'flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-xs font-bold text-white',
-                      getAvatarColor(project.id)
+                      getAvatarColor(String(project.id))
                     )}
                   >
                     {getInitials(project.name)}
@@ -60,7 +56,7 @@ export default async function ProjectsPage() {
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{project.name}</div>
                     <div className="mt-0.5 font-mono text-xs text-muted-foreground">
-                      Created {project.createdAt.toISOString().slice(0, 10)}
+                      Created {project.created_at.slice(0, 10)}
                     </div>
                   </div>
                 </div>
@@ -68,13 +64,12 @@ export default async function ProjectsPage() {
                 <div className="mt-auto flex gap-4 border-t border-border pt-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">
                     <FlaskConical className="h-3.5 w-3.5" />
-                    <span className="font-medium text-foreground">{project._count.experiments}</span> experiment
-                    {project._count.experiments === 1 ? '' : 's'}
+                    <span className="font-medium text-foreground">{project.experiment_count}</span> experiment
+                    {project.experiment_count === 1 ? '' : 's'}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <KeyRound className="h-3.5 w-3.5" />
-                    <span className="font-medium text-foreground">{project._count.apiKeys}</span> API key
-                    {project._count.apiKeys === 1 ? '' : 's'}
+                  <span className="flex items-center gap-1.5 capitalize">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    {project.role}
                   </span>
                 </div>
               </Link>

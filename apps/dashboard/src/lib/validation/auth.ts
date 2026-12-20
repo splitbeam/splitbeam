@@ -13,6 +13,7 @@ const emailSchema = stringField()
 const passwordMaxMessage = `must be at most ${PASSWORD_MAX} characters`;
 
 export const signupSchema = z.object({
+  name: stringField().trim().min(1, 'is required').max(100, 'must be at most 100 characters'),
   email: emailSchema.regex(EMAIL_RE, 'must be a valid email address'),
   password: stringField()
     .min(PASSWORD_MIN, `must be at least ${PASSWORD_MIN} characters`)

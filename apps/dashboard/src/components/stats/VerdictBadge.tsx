@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import type { SignificanceResult } from '@cro-engine/stats-engine';
+import type { SignificanceResult } from '@splitbeam/stats-engine';
 import { verdictFor } from '@/lib/stats-format';
 import { cn } from '@/lib/utils';
 

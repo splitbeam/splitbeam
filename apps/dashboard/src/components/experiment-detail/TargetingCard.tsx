@@ -1,6 +1,6 @@
 'use client';
 
-import type { ExperimentStatus, TargetingOperator, TargetingRule } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus, TargetingOperator, TargetingRule } from '@splitbeam/assignment-engine';
 import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';

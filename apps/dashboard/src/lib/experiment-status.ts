@@ -1,4 +1,4 @@
-import type { ExperimentStatus } from '@cro-engine/assignment-engine';
+import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 
 export const EXPERIMENT_STATUSES = ['draft', 'running', 'stopped'] as const satisfies readonly ExperimentStatus[];
 

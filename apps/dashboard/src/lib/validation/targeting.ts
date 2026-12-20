@@ -1,4 +1,4 @@
-import type { TargetingOperator } from '@cro-engine/assignment-engine';
+import type { TargetingOperator } from '@splitbeam/assignment-engine';
 import { z } from 'zod';
 import { arrayField, enumField, numberField, objectField, stringField } from './fields';
 import { CONTEXT_KEY_MAX, TARGETING_RULES_MAX, TARGETING_VALUE_MAX, TARGETING_VALUES_MAX } from './limits';

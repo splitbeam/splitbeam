@@ -1,4 +1,4 @@
-import type { TargetingOperator } from '@cro-engine/assignment-engine';
+import type { TargetingOperator } from '@splitbeam/assignment-engine';
 
 /**
  * Raw operator codes aren't self-explanatory to a non-technical admin —

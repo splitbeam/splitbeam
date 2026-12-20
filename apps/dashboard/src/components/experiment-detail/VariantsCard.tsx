@@ -1,6 +1,6 @@
 'use client';
 
-import { validateConfig, type ExperimentConfig } from '@cro-engine/assignment-engine';
+import { validateConfig, type ExperimentConfig } from '@splitbeam/assignment-engine';
 import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';

@@ -1,4 +1,4 @@
-import { minimumSampleSize, type SignificanceResult } from '@cro-engine/stats-engine';
+import { minimumSampleSize, type SignificanceResult } from '@splitbeam/stats-engine';
 import type { ExperimentAnalysis } from './stats';
 
 export type Verdict = { label: string; detail?: string; tone: 'win' | 'loss' | 'pending' };

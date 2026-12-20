@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const createContextKeySchema = z.object({
+  name: z.string().trim().min(1).max(100),
   key: z
     .string()
     .trim()
