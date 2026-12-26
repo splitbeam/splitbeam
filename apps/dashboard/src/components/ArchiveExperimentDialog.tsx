@@ -14,37 +14,38 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useApiRequest } from '@/hooks/useApiRequest';
 
-export function RerandomizeButton({
+export function ArchiveExperimentDialog({
   projectId,
-  experimentKey,
-  currentSeed,
+  experimentId,
+  experimentName,
   open,
   onOpenChange,
+  redirectTo,
 }: {
   projectId: string;
-  experimentKey: string;
-  currentSeed: number;
+  experimentId: string;
+  experimentName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Where to go after archiving. Omit to stay on the page and refresh (e.g. a table row). */
+  redirectTo?: string;
 }) {
   const router = useRouter();
   const { run, pending, error } = useApiRequest();
 
   async function handleConfirm(event: MouseEvent<HTMLButtonElement>) {
-    // Radix closes the dialog on any Action click by default — prevent that
-    // so the dialog stays open (showing pending/error state) until the
-    // request actually resolves.
-    event.preventDefault();
+    event.preventDefault(); // keep the dialog open until the request finishes
     if (pending) return;
 
     const body = await run(
-      `/api/projects/${projectId}/experiments/${experimentKey}`,
-      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seed: currentSeed + 1 }) },
-      'Failed to re-randomize experiment'
+      `/api/projects/${projectId}/experiments/${experimentId}/archive`,
+      { method: 'POST' },
+      'Failed to archive experiment'
     );
     if (!body) return;
 
     onOpenChange(false);
+    if (redirectTo) router.push(redirectTo);
     router.refresh();
   }
 
@@ -52,10 +53,9 @@ export function RerandomizeButton({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Re-randomize this experiment?</AlertDialogTitle>
+          <AlertDialogTitle>Archive &quot;{experimentName}&quot;?</AlertDialogTitle>
           <AlertDialogDescription>
-            Every user&apos;s sticky assignment will be recomputed. Anyone already exposed may see a different
-            variant next time.
+            It will be hidden from the experiments list. Its results data is kept.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -63,8 +63,12 @@ export function RerandomizeButton({
 
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <AlertDialogAction loading={pending} onClick={handleConfirm}>
-            Force re-randomize
+          <AlertDialogAction
+            loading={pending}
+            onClick={handleConfirm}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
+            Archive
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -16,7 +16,7 @@ import { variantsSchema } from './variants';
 // Empty is allowed: it means "no conversion event" (stored as null).
 const CONVERSION_EVENT_RE = /^[a-z0-9_.-]*$/;
 
-const experimentKeySchema = stringField()
+export const experimentKeySchema = stringField()
   .min(1, { error: 'is required', abort: true })
   .min(EXPERIMENT_KEY_MIN, `must be at least ${EXPERIMENT_KEY_MIN} characters`)
   .max(EXPERIMENT_KEY_MAX, `must be at most ${EXPERIMENT_KEY_MAX} characters`)
@@ -54,4 +54,10 @@ export const updateExperimentSchema = z.object({
   // null clears targeting, same as an empty array.
   targeting: targetingSchema.nullable().optional(),
   seed: numberField().int('must be an integer').optional(),
+});
+
+// Matches the API's duplicateExperimentSchema
+export const duplicateExperimentSchema = z.object({
+  key: experimentKeySchema,
+  name: requiredText(EXPERIMENT_NAME_MIN, EXPERIMENT_NAME_MAX),
 });

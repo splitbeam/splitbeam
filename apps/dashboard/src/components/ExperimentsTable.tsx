@@ -76,11 +76,10 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
               key={label}
               type="button"
               onClick={() => setActiveStatus(status)}
-              className={`flex items-center gap-2 border-b-2 pb-3 text-sm font-medium ${
-                isActive
+              className={`flex items-center gap-2 border-b-2 pb-3 text-sm font-medium ${isActive
                   ? 'border-primary text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
+                }`}
             >
               {label}
               <span className="rounded bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">{count}</span>
@@ -137,6 +136,7 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
                     experimentKey={experiment.key}
                     experimentName={experiment.name}
                     status={experiment.status}
+                    experimentId={experiment.id}
                   />
                 </TableCell>
                 <TableCell>
@@ -145,9 +145,10 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
                 <TableCell className="text-right">
                   <ExperimentActionsMenu
                     projectId={projectId}
-                    experimentKey={experiment.key}
+                    experimentId={experiment.id}
+                    experimentName={experiment.name}
                     status={experiment.status}
-                    currentSeed={experiment.seed}
+                    experimentKey={experiment.key}
                   />
                 </TableCell>
               </TableRow>

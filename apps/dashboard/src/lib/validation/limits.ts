@@ -4,7 +4,7 @@
 export const PROJECT_NAME_MIN = 3;
 export const PROJECT_NAME_MAX = 80;
 export const EXPERIMENT_NAME_MIN = 3;
-export const EXPERIMENT_NAME_MAX = 120;
+export const EXPERIMENT_NAME_MAX = 100;
 export const DESCRIPTION_MAX = 1000;
 export const EXPERIMENT_KEY_MIN = 3;
 export const EXPERIMENT_KEY_MAX = 64;

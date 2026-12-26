@@ -27,7 +27,12 @@ const NEXT_ACTION: Record<ExperimentStatus, { label: string; next: ExperimentSta
   stopped: { label: 'Restart experiment', next: 'running' },
 };
 
-const ALL_STATUSES: ExperimentStatus[] = ['draft', 'running', 'stopped'];
+// Same rule as the API: an experiment can never go back to draft
+const ALLOWED_NEXT: Record<ExperimentStatus, ExperimentStatus[]> = {
+  draft: ['running'],
+  running: ['stopped'],
+  stopped: ['running'],
+};
 
 type ExperimentStatusControlProps = {
   projectId: string;
@@ -35,6 +40,7 @@ type ExperimentStatusControlProps = {
   experimentName: string;
   status: ExperimentStatus;
   variant: 'select' | 'action';
+  experimentId: string;
 };
 
 export function ExperimentStatusControl({
@@ -43,6 +49,7 @@ export function ExperimentStatusControl({
   experimentName,
   status,
   variant,
+  experimentId,
 }: ExperimentStatusControlProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -51,8 +58,8 @@ export function ExperimentStatusControl({
 
   async function applyStatus(next: ExperimentStatus) {
     const body = await run(
-      `/api/projects/${projectId}/experiments/${experimentKey}`,
-      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) },
+      `/api/projects/${projectId}/experiments/${experimentId}/status`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) },
       'Failed to update status'
     );
     if (!body) return;
@@ -130,13 +137,13 @@ export function ExperimentStatusControl({
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-40 border-border bg-popover p-1">
-            {ALL_STATUSES.map((option) => (
+            {[status, ...ALLOWED_NEXT[status]].map((option) => (
               <button
                 key={option}
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
-                  requestStatus(option);
+                  if (option !== status) requestStatus(option);
                 }}
                 className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary"
               >
