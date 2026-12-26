@@ -121,7 +121,7 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
               <TableRow key={experiment.id}>
                 <TableCell>
                   <Link
-                    href={`/projects/${projectId}/experiments/${experiment.key}`}
+                    href={`/projects/${projectId}/experiments/${experiment.id}`}
                     className="font-medium hover:underline"
                   >
                     {experiment.name}
@@ -134,7 +134,6 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
                   <ExperimentStatusControl
                     variant="select"
                     projectId={projectId}
-                    experimentKey={experiment.key}
                     experimentName={experiment.name}
                     status={experiment.status}
                     experimentId={experiment.id}

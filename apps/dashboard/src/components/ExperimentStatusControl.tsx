@@ -36,7 +36,6 @@ const ALLOWED_NEXT: Record<ExperimentStatus, ExperimentStatus[]> = {
 
 type ExperimentStatusControlProps = {
   projectId: string;
-  experimentKey: string;
   experimentName: string;
   status: ExperimentStatus;
   variant: 'select' | 'action';
@@ -45,7 +44,6 @@ type ExperimentStatusControlProps = {
 
 export function ExperimentStatusControl({
   projectId,
-  experimentKey,
   experimentName,
   status,
   variant,

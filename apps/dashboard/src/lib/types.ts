@@ -51,3 +51,29 @@ export type ExperimentSummary = {
   folder_id: number | null;
   created_at: string;
 };
+
+export type Variant = {
+  id: number;
+  key: string;
+  name: string;
+  is_control: boolean;
+  weight: number;
+  position: number;
+};
+
+export type ExperimentGoal = {
+  id: number;
+  key: string;
+  name: string;
+  is_primary: boolean;
+};
+
+export type ExperimentDetail = ExperimentSummary & {
+  description: string | null;
+  targeting: unknown[]; // typed properly in the targeting step
+  seed: number;
+  archived_at: string | null;
+  updated_at: string;
+  variants: Variant[];
+  goals: ExperimentGoal[];
+};

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createApiKeySchema } from './api-key';
+import { createEnvironmentSchema } from './environment';
 import { signupSchema } from './auth';
 import { eventsBatchSchema, partitionEvents } from './events';
 import { createExperimentSchema, updateExperimentSchema } from './experiment';
@@ -63,9 +63,9 @@ describe('minimum lengths', () => {
     });
   });
 
-  it('requires an API key label', () => {
-    expect(parseWith(createApiKeySchema, {})).toEqual({ success: false, errors: ['label is required'] });
-    expect(parseWith(createApiKeySchema, { label: 'production' }).success).toBe(true);
+  it('requires an environment name', () => {
+    expect(parseWith(createEnvironmentSchema, {})).toEqual({ success: false, errors: ['name is required'] });
+expect(parseWith(createEnvironmentSchema, { name: 'production' }).success).toBe(true);
   });
 
   it('requires a label and a non-empty key on every variant', () => {
