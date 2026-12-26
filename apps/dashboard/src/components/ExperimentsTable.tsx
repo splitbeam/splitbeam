@@ -11,6 +11,7 @@ import { Badge, type badgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { ResultSummary } from '@/lib/stats-format';
+import type { Environment } from '@/lib/types';
 
 export type ExperimentRow = {
   id: string;
@@ -23,7 +24,7 @@ export type ExperimentRow = {
   seed: number;
 };
 
-type ExperimentsTableProps = { projectId: string; experiments: ExperimentRow[] };
+type ExperimentsTableProps = { projectId: string; experiments: ExperimentRow[]; environments: Environment[] };
 
 const STATUS_TABS: { label: string; status: ExperimentStatus | null }[] = [
   { label: 'All Experiments', status: null },
@@ -39,7 +40,7 @@ const RESULT_VARIANTS: Record<ResultSummary['tone'], VariantProps<typeof badgeVa
   'no-data': 'neutral',
 };
 
-export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experiments }) => {
+export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experiments, environments }) => {
   const [activeStatus, setActiveStatus] = useState<ExperimentStatus | null>(null);
   const [search, setSearch] = useState('');
 
@@ -64,7 +65,7 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
     <div>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Experiments</h1>
-        <CreateExperimentDialog projectId={projectId} />
+        <CreateExperimentDialog projectId={projectId} environments={environments} />
       </div>
 
       <div className="mt-6 flex items-center gap-6 border-b border-border">

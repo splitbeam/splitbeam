@@ -3,14 +3,16 @@ import { ExperimentsTable, type ExperimentRow } from '@/components/ExperimentsTa
 import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
-import type { ExperimentSummary } from '@/lib/types';
+import type {Environment, ExperimentSummary } from '@/lib/types';
 
 export default async function ExperimentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [project, { experiments }] = await Promise.all([
-    getProject(id),
-    api<{ experiments: ExperimentSummary[] }>(`/projects/${id}/experiments`),
-  ]);
+ const [project, { experiments }, { environments }] = await Promise.all([
+  getProject(id),
+  api<{ experiments: ExperimentSummary[] }>(`/projects/${id}/experiments`),
+  api<{ environments: Environment[] }>(`/projects/${id}/environments`),
+]);
+
   if (!project) notFound();
 
   const rows: ExperimentRow[] = experiments.map((experiment) => ({
@@ -35,7 +37,7 @@ export default async function ExperimentsPage({ params }: { params: Promise<{ id
           { label: 'Experiments' },
         ]}
       />
-      <ExperimentsTable projectId={id} experiments={rows} />
+      <ExperimentsTable projectId={id} experiments={rows} environments={environments} />
     </div>
   );
 }

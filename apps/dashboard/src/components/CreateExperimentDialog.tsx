@@ -12,16 +12,29 @@ import { useZodForm } from '@/hooks/useZodForm';
 import { experimentKeyFromName } from '@/lib/experiment-form';
 import { createExperimentSchema } from '@/lib/validation/experiment';
 import { DESCRIPTION_MAX, EXPERIMENT_KEY_MAX, EXPERIMENT_NAME_MAX } from '@/lib/validation/limits';
+import { Controller } from 'react-hook-form';
+import { z } from 'zod';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Environment } from '@/lib/types';
 
-const formSchema = createExperimentSchema.pick({ name: true, key: true, description: true });
+const formSchema = createExperimentSchema
+  .pick({ name: true, key: true, description: true })
+  .extend({ environmentId: z.string().min(1, 'is required') }); // string here, number for the API
 
-export function CreateExperimentDialog({ projectId }: { projectId: string }) {
+export function CreateExperimentDialog({ projectId, environments }: { projectId: string; environments: Environment[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [keyEdited, setKeyEdited] = useState(false);
-  const { register, handleSubmit, reset, watch, setValue, formState, assignServerErrors } = useZodForm(formSchema, {
-    defaultValues: { name: '', key: '', description: '' },
+
+  const { register, handleSubmit, reset, watch, setValue, control, formState, assignServerErrors } = useZodForm(formSchema, {
+    defaultValues: {
+      name: '',
+      key: '',
+      description: '',
+      environmentId: environments[0] ? String(environments[0].id) : '', // pre-select the first one
+    },
   });
+
   const { errors, touchedFields } = formState;
   const { run, pending, error, clearErrors } = useApiRequest();
 
@@ -35,20 +48,16 @@ export function CreateExperimentDialog({ projectId }: { projectId: string }) {
   }
 
   const onSubmit = handleSubmit(async (values) => {
-    const body = await run<{ experiment: { key: string } }>(
+    const body = await run(
       `/api/projects/${projectId}/experiments`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...values,
-          status: 'draft',
-          conversionEvent: '',
-          variants: [
-            { key: 'control', weight: 50, label: 'Control' },
-            { key: 'variant', weight: 50, label: 'Variant' },
-          ],
-          targeting: [],
+          name: values.name,
+          key: values.key,
+          description: values.description || null,
+          environmentId: Number(values.environmentId),
         }),
       },
       'Failed to create experiment',
@@ -57,7 +66,7 @@ export function CreateExperimentDialog({ projectId }: { projectId: string }) {
     if (!body) return;
 
     handleOpenChange(false);
-    router.push(`/projects/${projectId}/experiments/${values.key}`);
+    // TODO: go to the new experiment once the detail page uses ids
     router.refresh();
   });
 
@@ -106,6 +115,28 @@ export function CreateExperimentDialog({ projectId }: { projectId: string }) {
             >
               <Input {...register('key', { onChange: () => setKeyEdited(true) })} className="mt-2 font-mono" />
             </FormField>
+
+            <FormField id="new-experiment-environment" label="Environment" error={errors.environmentId}>
+              <Controller
+                control={control}
+                name="environmentId"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger className="mt-2">
+                      <SelectValue placeholder="Choose an environment" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {environments.map((env) => (
+                        <SelectItem key={env.id} value={String(env.id)}>
+                          {env.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormField>
+
             <FormField
               id="new-experiment-description"
               label="Description"
