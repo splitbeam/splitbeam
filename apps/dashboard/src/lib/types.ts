@@ -1,6 +1,8 @@
 // Shapes of the Splitbeam API's responses.
 // This file grows as we rewire each page.
 
+import type { TargetingRule } from '@splitbeam/assignment-engine';
+
 export type User = {
   id: number;
   name: string;
@@ -70,10 +72,17 @@ export type ExperimentGoal = {
 
 export type ExperimentDetail = ExperimentSummary & {
   description: string | null;
-  targeting: unknown[]; // typed properly in the targeting step
+  targeting: TargetingRule[];
   seed: number;
   archived_at: string | null;
   updated_at: string;
   variants: Variant[];
   goals: ExperimentGoal[];
+};
+
+export type Goal = {
+  id: number;
+  key: string;
+  name: string;
+  created_at: string;
 };

@@ -12,31 +12,28 @@ import { Textarea } from '@/components/ui/textarea';
 import { useApiRequest } from '@/hooks/useApiRequest';
 import { useZodForm } from '@/hooks/useZodForm';
 import { updateExperimentSchema } from '@/lib/validation/experiment';
-import { CONVERSION_EVENT_MAX, DESCRIPTION_MAX, EXPERIMENT_NAME_MAX } from '@/lib/validation/limits';
+import { DESCRIPTION_MAX, EXPERIMENT_NAME_MAX } from '@/lib/validation/limits';
 
 // The PATCH route treats an absent name as "unchanged"; this form always
 // sends one, so here it's required.
-const formSchema = updateExperimentSchema
-  .pick({ name: true, description: true, conversionEvent: true })
-  .required({ name: true });
+// This form always sends a name, so here it's required
+const formSchema = updateExperimentSchema.pick({ name: true, description: true }).required({ name: true });
 
 export function BasicsCard({
   projectId,
-  experimentKey,
+  experimentId,
   name,
   description,
-  conversionEvent,
 }: {
   projectId: string;
-  experimentKey: string;
+  experimentId: string;
   name: string;
   description: string;
-  conversionEvent: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const { register, handleSubmit, reset, watch, formState, assignServerErrors } = useZodForm(formSchema, {
-    defaultValues: { name, description, conversionEvent },
+    defaultValues: { name, description },
   });
   const { errors } = formState;
   const { run, pending, error, clearErrors } = useApiRequest();
@@ -47,18 +44,22 @@ export function BasicsCard({
       // Re-seed from the current server values every time the dialog opens —
       // Radix doesn't unmount on close, so without this a discarded edit
       // from a previous open would still be sitting in the form.
-      reset({ name, description, conversionEvent });
+      reset({ name, description });
       clearErrors();
     }
   }
 
   const onSubmit = handleSubmit(async (values) => {
     const body = await run(
-      `/api/projects/${projectId}/experiments/${experimentKey}`,
-      { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) },
-      'Failed to save changes',
-      assignServerErrors
-    );
+  `/api/projects/${projectId}/experiments/${experimentId}`,
+  {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: values.name, description: values.description || null }),
+  },
+  'Failed to save changes',
+  assignServerErrors
+);
     if (!body) return;
     setOpen(false);
     router.refresh();
@@ -70,7 +71,7 @@ export function BasicsCard({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-1 text-sm font-semibold">Basics</p>
-            <p className="mb-4 text-xs text-muted-foreground">Name, description, and how conversions are tracked.</p>
+            <p className="mb-4 text-xs text-muted-foreground">Name and description.</p>
           </div>
           <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
@@ -107,26 +108,6 @@ export function BasicsCard({
                   >
                     <Textarea {...register('description')} className="mt-2" rows={3} />
                   </FormField>
-                  <FormField
-                    id="edit-experiment-conversion-event"
-                    label="Conversion event"
-                    optional
-                    error={errors.conversionEvent}
-                    counter={{ value: watch('conversionEvent') ?? '', max: CONVERSION_EVENT_MAX }}
-                    help={
-                      <>
-                        The event name your app sends via <code>client.trackConversion()</code> for this
-                        experiment&apos;s goal. Lowercase letters, numbers, &quot;_&quot;, &quot;.&quot; and
-                        &quot;-&quot;. Leave blank to only track visitor counts.
-                      </>
-                    }
-                  >
-                    <Input
-                      {...register('conversionEvent')}
-                      className="mt-2 font-mono"
-                      placeholder="e.g. purchase_completed"
-                    />
-                  </FormField>
 
                   {error && <p className="text-sm text-destructive">{error}</p>}
                 </div>
@@ -148,10 +129,6 @@ export function BasicsCard({
 
         <p className="text-sm">{name}</p>
         <p className="mt-1 text-sm text-muted-foreground">{description || 'No description'}</p>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Conversion event:{' '}
-          <span className="font-mono text-foreground">{conversionEvent || 'none (visitor counts only)'}</span>
-        </p>
       </CardContent>
     </Card>
   );

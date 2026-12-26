@@ -28,11 +28,13 @@ function toRows(variants: VariantInput[]): VariantRow[] {
 
 export function VariantsCard({
   projectId,
+  experimentId,
   experimentKey,
   status,
   variants,
 }: {
   projectId: string;
+  experimentId: string;
   experimentKey: string;
   status: ExperimentConfig['status'];
   variants: VariantInput[];
@@ -83,12 +85,17 @@ export function VariantsCard({
     if (hasRowErrors) return;
 
     const body = await run(
-      `/api/projects/${projectId}/experiments/${experimentKey}`,
+      `/api/projects/${projectId}/experiments/${experimentId}/variants`,
       {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          variants: rows.map((row) => ({ key: row.key, weight: row.weight, label: row.label.trim() })),
+          variants: rows.map((row, index) => ({
+            key: row.key,
+            name: row.label.trim() || row.key, // the API requires a name
+            weight: row.weight,
+            isControl: index === 0, // first row is the control
+          })),
         }),
       },
       'Failed to save variants'
@@ -104,7 +111,9 @@ export function VariantsCard({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="mb-1 text-sm font-semibold">Variants</p>
-            <p className="mb-4 text-xs text-muted-foreground">How eligible visitors are split across variants.</p>
+            <p className="mb-4 text-xs text-muted-foreground">
+              How eligible visitors are split across variants. The first variant is the control.
+            </p>
           </div>
           {status === 'running' ? (
             <LockedWhileRunning />

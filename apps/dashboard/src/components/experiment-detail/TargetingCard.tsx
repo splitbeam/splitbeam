@@ -28,14 +28,14 @@ function toRows(rules: TargetingRule[]): TargetingRow[] {
 
 export function TargetingCard({
   projectId,
-  experimentKey,
+  experimentId,
   status,
   targeting,
   contextKeys,
   labelByAttribute,
 }: {
   projectId: string;
-  experimentKey: string;
+  experimentId: string;
   status: ExperimentStatus;
   targeting: TargetingRule[];
   contextKeys: ContextKeySummary[];
@@ -54,14 +54,14 @@ export function TargetingCard({
   async function handleSave(event: FormEvent) {
     event.preventDefault();
     const body = await run(
-      `/api/projects/${projectId}/experiments/${experimentKey}`,
-      {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ targeting: rows.map(coerceTargetingRow) }),
-      },
-      'Failed to save targeting'
-    );
+  `/api/projects/${projectId}/experiments/${experimentId}/targeting`,
+  {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ targeting: rows.map(coerceTargetingRow) }),
+  },
+  'Failed to save targeting'
+);
     if (!body) return;
     setOpen(false);
     router.refresh();
