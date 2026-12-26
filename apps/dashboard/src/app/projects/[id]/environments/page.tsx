@@ -6,6 +6,8 @@ import { getProject } from '@/lib/projects';
 import type { Environment } from '@/lib/types';
 import { EnvironmentActionsMenu } from '@/components/EnvironmentActionsMenu';
 import { CopyKeyButton } from '@/components/CopyKeyButton';
+import { CreateEnvironmentForm } from '@/components/CreateEnvironmentForm';
+
 // Show only the start of the key, so it isn't fully visible on screen
 function maskKey(key: string) {
   return `${key.slice(0, 8)}••••••••`;
@@ -28,7 +30,10 @@ export default async function EnvironmentsPage({ params }: { params: Promise<{ i
           { label: 'Environments' },
         ]}
       />
-      <h1 className="text-2xl font-bold">Environments</h1>
+      <div className="flex items-center justify-between">
+  <h1 className="text-2xl font-bold">Environments</h1>
+  {project.role === 'admin' && <CreateEnvironmentForm projectId={id} />}
+</div>
       <p className="mt-1 text-sm text-muted-foreground">
         Each environment has one API key. Use it in{' '}
         <code className="rounded bg-secondary px-1.5 py-0.5">@splitbeam/sdk</code> to fetch experiments and send events.

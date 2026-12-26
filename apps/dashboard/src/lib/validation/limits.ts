@@ -26,3 +26,4 @@ export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 export const USER_ID_MAX = 256;
 export const EVENTS_PER_BATCH_MAX = 500;
+export const ENVIRONMENT_NAME_MAX = 50;
