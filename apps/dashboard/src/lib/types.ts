@@ -86,3 +86,21 @@ export type Goal = {
   name: string;
   created_at: string;
 };
+
+export type ResultsVariant = {
+  key: string;
+  isControl: boolean;
+  visitors: number;
+  conversions: number;
+  // Missing when there isn't enough data to compute them
+  conversionRate?: number;
+  relativeLift?: number | null;
+  pValue?: number | null;
+  isSignificant?: boolean;
+  confidenceInterval: [number | null, number | null];
+};
+
+export type ExperimentResults = {
+  goal: { id: number; key: string; name: string };
+  variants: ResultsVariant[];
+};

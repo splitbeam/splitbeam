@@ -1,5 +1,34 @@
 import { minimumSampleSize, type SignificanceResult } from '@splitbeam/stats-engine';
-import type { ExperimentAnalysis } from './stats';
+
+import type { VariantStats } from '@splitbeam/stats-engine';
+import type { ResultsVariant } from './types';
+
+/** The shape the charts and tables use */
+export type ExperimentAnalysis = {
+  results: SignificanceResult[];
+  statsByVariant: Record<string, VariantStats>;
+};
+
+/** Adapter: turns the API's results into the shape the charts use */
+export function toAnalysis(variants: ResultsVariant[]): ExperimentAnalysis {
+  return {
+    results: variants.map((variant) => ({
+      variantKey: variant.key,
+      conversionRate: variant.conversionRate ?? 0,
+      relativeLift: variant.relativeLift ?? null,
+      pValue: variant.pValue ?? null,
+      isSignificant: variant.isSignificant ?? false,
+      confidenceIntervalLower: variant.confidenceInterval[0] ?? 0,
+      confidenceIntervalUpper: variant.confidenceInterval[1] ?? 0,
+    })),
+    statsByVariant: Object.fromEntries(
+      variants.map((variant) => [
+        variant.key,
+        { variantKey: variant.key, visitors: variant.visitors, conversions: variant.conversions },
+      ]),
+    ),
+  };
+}
 
 export type Verdict = { label: string; detail?: string; tone: 'win' | 'loss' | 'pending' };
 

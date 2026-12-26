@@ -5,7 +5,6 @@ import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { StatusIndicator } from '@/components/stats/StatusIndicator';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getExperiment } from '@/lib/experiments';
 import { getProject } from '@/lib/projects';
 import { BasicsCard } from '@/components/experiment-detail/BasicsCard';
 import { VariantsCard } from '@/components/experiment-detail/VariantsCard';
@@ -13,6 +12,14 @@ import { TargetingCard } from '@/components/experiment-detail/TargetingCard';
 import { api } from '@/lib/api';
 import type { ContextKey, Goal } from '@/lib/types';
 import { GoalsCard } from '@/components/experiment-detail/GoalsCard';
+import { getExperiment, getResults } from '@/lib/experiments';
+import { DiagnosticsBanner } from '@/components/experiment-detail/DiagnosticsBanner';
+import { ObservedSplitBar } from '@/components/experiment-detail/ObservedSplitBar';
+import { StatRow } from '@/components/experiment-detail/StatRow';
+import { VariantResultsChart } from '@/components/stats/VariantResultsChart';
+import { VariantResultsTable } from '@/components/stats/VariantResultsTable';
+import { checkSampleRatioMismatch } from '@/lib/srm';
+import { sampleProgress, toAnalysis } from '@/lib/stats-format';
 
 export default async function ExperimentDetailPage({
   params,
@@ -20,17 +27,34 @@ export default async function ExperimentDetailPage({
   params: Promise<{ id: string; experimentId: string }>;
 }) {
   const { id: projectId, experimentId } = await params;
-  const [project, experiment, { contextKeys }, { goals: projectGoals }] = await Promise.all([
+  const [project, experiment, { contextKeys }, { goals: projectGoals },results] = await Promise.all([
     getProject(projectId),
     getExperiment(projectId, experimentId),
     api<{ contextKeys: ContextKey[] }>(`/projects/${projectId}/context-keys`),
     api<{ goals: Goal[] }>(`/projects/${projectId}/goals`),
+    getResults(projectId, experimentId),
   ]);
   if (!project || !experiment) notFound();
 
   // The editor still uses the old field names (label instead of name)
   const contextKeyOptions = contextKeys.map((k) => ({ id: String(k.id), key: k.key, label: k.name, type: k.type }));
   const labelByAttribute = Object.fromEntries(contextKeys.map((k) => [k.key, k.name || k.key]));
+
+  // --- Results ---
+const analysis = results ? toAnalysis(results.variants) : null;
+const controlKey = experiment.variants.find((variant) => variant.is_control)?.key;
+const labelByKey = Object.fromEntries(experiment.variants.map((variant) => [variant.key, variant.name]));
+const variantLabels = experiment.variants.map((variant) => ({ key: variant.key, label: variant.name }));
+
+const observedVisitors = Object.fromEntries((results?.variants ?? []).map((variant) => [variant.key, variant.visitors]));
+const totalVisitors = Object.values(observedVisitors).reduce((sum, count) => sum + count, 0);
+
+// Expected split (weights) vs observed split (visitors)
+const srm = checkSampleRatioMismatch(
+  experiment.variants.map((variant) => ({ key: variant.key, weight: variant.weight })),
+  observedVisitors,
+);
+const progress = analysis ? sampleProgress(analysis, controlKey) : null;
 
 
   if (!project || !experiment) notFound();
@@ -137,9 +161,61 @@ export default async function ExperimentDetailPage({
           </Card>
         </TabsContent>
 
-        <TabsContent value="results">
-          <p className="text-sm text-muted-foreground">Results come back in a later step.</p>
-        </TabsContent>
+       <TabsContent value="results">
+  {!results ? (
+    <p className="text-sm text-muted-foreground">
+      Choose a primary goal in the Overview tab to see results.
+    </p>
+  ) : (
+    <>
+      <StatRow
+        totalVisitors={totalVisitors}
+        sampleProgressPercent={progress?.percent ?? null}
+        dailyVisitorRate={null} // needs a start date, which the API doesn't store yet
+        diagnosticsCount={srm?.isMismatched ? 1 : 0}
+      />
+
+      {srm?.isMismatched && <DiagnosticsBanner srm={srm} variantLabelByKey={labelByKey} />}
+
+      {totalVisitors === 0 ? (
+        <p className="text-sm text-muted-foreground">No exposures logged yet.</p>
+      ) : (
+        <>
+          <Card>
+            <CardContent>
+              <p className="mb-1 text-sm font-semibold">Results · {results.goal.name}</p>
+              <p className="mb-5 text-xs text-muted-foreground">Conversion rate with 95% confidence interval</p>
+              <VariantResultsChart
+                results={analysis!.results}
+                statsByVariant={analysis!.statsByVariant}
+                labelByKey={labelByKey}
+                baselineKey={controlKey}
+              />
+              <div className="my-6 border-t border-border" />
+              <VariantResultsTable
+                results={analysis!.results}
+                statsByVariant={analysis!.statsByVariant}
+                labelByKey={labelByKey}
+                baselineKey={controlKey}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent>
+              <p className="mb-3 text-sm font-semibold">Observed traffic split</p>
+              <ObservedSplitBar
+                variants={variantLabels}
+                observedVisitors={observedVisitors}
+                isMismatched={srm?.isMismatched ?? false}
+              />
+            </CardContent>
+          </Card>
+        </>
+      )}
+    </>
+  )}
+</TabsContent>
       </Tabs>
     </div>
   );
