@@ -39,3 +39,15 @@ export type Environment = {
   created_at: string;
   api_key: string | null;
 };
+
+export type ExperimentStatus = 'draft' | 'running' | 'stopped';
+
+export type ExperimentSummary = {
+  id: number;
+  key: string;
+  name: string;
+  status: ExperimentStatus;
+  environment_id: number;
+  folder_id: number | null;
+  created_at: string;
+};
