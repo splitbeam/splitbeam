@@ -24,7 +24,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
     { label: 'Overview', href: basePath, icon: Home, exact: true },
     { label: 'Experiments', href: `${basePath}/experiments`, icon: FlaskConical },
     { label: 'Context keys', href: `${basePath}/context-keys`, icon: Tags },
-    { label: 'API keys', href: `${basePath}/api-keys`, icon: KeyRound },
+    { label: 'Environments', href: `${basePath}/environments`, icon: KeyRound },
     { label: 'Dashboard', href: `${basePath}/dashboard`, icon: LayoutDashboard },
   ];
 

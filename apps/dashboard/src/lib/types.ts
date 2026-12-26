@@ -32,3 +32,10 @@ export type ContextKey = {
   name: string | null; // null for keys created before names existed
   type: 'string' | 'number' | 'boolean';
 };
+
+export type Environment = {
+  id: number;
+  name: string;
+  created_at: string;
+  api_key: string | null;
+};

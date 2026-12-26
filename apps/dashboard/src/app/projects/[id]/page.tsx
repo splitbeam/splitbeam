@@ -23,7 +23,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
 
       <div className="mt-8 grid max-w-2xl grid-cols-3 gap-4">
         <StatCard label="Experiments" value={experiments.length} href={`/projects/${id}/experiments`} />
-        <StatCard label="Environments" value={environments.length} href={`/projects/${id}/api-keys`} />
+        <StatCard label="Environments" value={environments.length} href={`/projects/${id}/environments`} />
         <StatCard label="Context keys" value={contextKeys.length} href={`/projects/${id}/context-keys`} />
       </div>
     </div>
