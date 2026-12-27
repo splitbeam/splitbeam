@@ -20,6 +20,7 @@ import { badgeVariants } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useApiRequest } from '@/hooks/useApiRequest';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const NEXT_ACTION: Record<ExperimentStatus, { label: string; next: ExperimentStatus }> = {
   draft: { label: 'Start experiment', next: 'running' },
@@ -40,6 +41,8 @@ type ExperimentStatusControlProps = {
   status: ExperimentStatus;
   variant: 'select' | 'action';
   experimentId: string;
+  /** Reasons the experiment can't start yet. Empty or missing = no check (e.g. the list page). */
+  startBlockers?: string[];
 };
 
 export function ExperimentStatusControl({
@@ -48,6 +51,7 @@ export function ExperimentStatusControl({
   status,
   variant,
   experimentId,
+  startBlockers = [],
 }: ExperimentStatusControlProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -163,23 +167,51 @@ export function ExperimentStatusControl({
   // traffic but isn't destructive to any data, so it gets a quieter
   // primary-tinted outline instead of the same solid fill.
   const isStopping = next === 'stopped';
+  const blocked = next === 'running' && startBlockers.length > 0;
+
+  const button = (
+    <Button
+      type="button"
+      loading={pending}
+      disabled={blocked}
+      onClick={() => requestStatus(next)}
+      variant={isStopping ? 'outline' : 'default'}
+      className={
+        isStopping
+          ? 'border-primary/40 text-primary hover:bg-primary/10 hover:text-primary'
+          : 'bg-primary/85 hover:bg-primary/95'
+      }
+    >
+      {status === 'draft' && <Rocket />}
+      {label}
+    </Button>
+  );
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button
-        type="button"
-        loading={pending}
-        onClick={() => requestStatus(next)}
-        variant={isStopping ? 'outline' : 'default'}
-        className={
-          isStopping
-            ? 'border-primary/40 text-primary hover:bg-primary/10 hover:text-primary'
-            : 'bg-primary/85 hover:bg-primary/95'
-        }
-      >
-        {status === 'draft' && <Rocket />}
-        {label}
-      </Button>
+      {blocked ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {/* A disabled button sends no mouse events, so the tooltip sits on this span */}
+            <span tabIndex={0} className="inline-flex cursor-not-allowed rounded-md">
+              {button}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="end">
+            {startBlockers.length === 1 ? (
+              startBlockers[0]
+            ) : (
+              <ul className="list-disc space-y-0.5 pl-4">
+                {startBlockers.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            )}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        button
+      )}
       {error && <p className="max-w-xs text-right text-xs text-destructive">{error}</p>}
       {confirmDialog}
     </div>

@@ -20,6 +20,7 @@ import { VariantResultsChart } from '@/components/stats/VariantResultsChart';
 import { VariantResultsTable } from '@/components/stats/VariantResultsTable';
 import { checkSampleRatioMismatch } from '@/lib/srm';
 import { sampleProgress, toAnalysis } from '@/lib/stats-format';
+import { getStartBlockers } from '@/lib/experiment-readiness';
 
 export default async function ExperimentDetailPage({
   params,
@@ -87,6 +88,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
               experimentId={experimentId}
               experimentName={experiment.name}
               status={experiment.status}
+              startBlockers={getStartBlockers(experiment)}
             />
             <ExperimentActionsMenu
               projectId={projectId}
