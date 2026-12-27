@@ -8,6 +8,7 @@ COPY packages/assignment-engine/package.json packages/assignment-engine/
 COPY packages/stats-engine/package.json packages/stats-engine/
 COPY packages/sdk/package.json packages/sdk/
 COPY apps/api/package.json apps/api/
+COPY apps/dashboard/package.json apps/dashboard/
 RUN npm ci
 
 # 2. Then the rest of the code
