@@ -112,10 +112,10 @@ describe('updateExperimentSchema', () => {
 
 describe('signupSchema', () => {
   it('normalizes the email and caps the password length', () => {
-    expect(parseWith(signupSchema, { email: ' Me@Example.COM ', password: 'longenough' })).toEqual({
-      success: true,
-      data: { email: 'me@example.com', password: 'longenough' },
-    });
+    expect(parseWith(signupSchema, { name: 'Jon', email: ' Me@Example.COM ', password: 'longenough' })).toEqual({
+  success: true,
+  data: { name: 'Jon', email: 'me@example.com', password: 'longenough' },
+});
     expect(parseWith(signupSchema, { email: 'me@example.com', password: 'x'.repeat(129) }).success).toBe(false);
   });
 });

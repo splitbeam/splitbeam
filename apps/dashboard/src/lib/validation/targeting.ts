@@ -12,14 +12,14 @@ const valueTextSchema = stringField().max(TARGETING_VALUE_MAX, `must be at most 
 const targetingRuleSchema = objectField({
   attribute: stringField().max(CONTEXT_KEY_MAX, `must be at most ${CONTEXT_KEY_MAX} characters`),
   operator: enumField(TARGETING_OPERATORS),
-  value: z.union(
-    [
-      valueTextSchema,
-      numberField(),
-      arrayField(valueTextSchema).max(TARGETING_VALUES_MAX, `can have at most ${TARGETING_VALUES_MAX} values`),
-    ],
-    { error: 'must be a string, a number, or a list of strings' }
-  ),
+  value: z.union([valueTextSchema, numberField(), arrayField(valueTextSchema)], {
+    error: 'must be a string, a number, or a list of strings',
+  }),
+}).superRefine((rule, ctx) => {
+  // Checked here, not inside the union, so the union's message doesn't replace it
+  if (Array.isArray(rule.value) && rule.value.length > TARGETING_VALUES_MAX) {
+    ctx.addIssue({ code: 'custom', path: ['value'], message: `can have at most ${TARGETING_VALUES_MAX} values` });
+  }
 });
 
 export const targetingSchema = arrayField(targetingRuleSchema).max(
