@@ -17,6 +17,9 @@
     "@radix-ui/react-popover": "^1.1.23",
     "@radix-ui/react-select": "^2.3.7",
     "@radix-ui/react-slot": "^1.3.3",
+    "@radix-ui/react-tooltip": "^1.5.3",
+    "@splitbeam/assignment-engine": "*",
+    "@splitbeam/stats-engine": "*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -27,9 +30,7 @@
     "react-hook-form": "^7.86.0",
     "tailwind-merge": "^3.6.0",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^4.6.5",
-    "@splitbeam/assignment-engine": "*",
-    "@splitbeam/stats-engine": "*"
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@types/node": "^20.17.6",

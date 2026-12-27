@@ -22,6 +22,7 @@ export type ExperimentRow = {
   createdAt: string;
   result: ResultSummary;
   seed: number;
+  startBlockers: string[];
 };
 
 type ExperimentsTableProps = { projectId: string; experiments: ExperimentRow[]; environments: Environment[] };
@@ -137,6 +138,7 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
                     experimentName={experiment.name}
                     status={experiment.status}
                     experimentId={experiment.id}
+                    startBlockers={experiment.startBlockers}
                   />
                 </TableCell>
                 <TableCell>

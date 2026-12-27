@@ -20,6 +20,7 @@ import { badgeVariants } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useApiRequest } from '@/hooks/useApiRequest';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const NEXT_ACTION: Record<ExperimentStatus, { label: string; next: ExperimentStatus }> = {
   draft: { label: 'Start experiment', next: 'running' },
@@ -40,7 +41,20 @@ type ExperimentStatusControlProps = {
   status: ExperimentStatus;
   variant: 'select' | 'action';
   experimentId: string;
+  /** Reasons the experiment can't start yet. Empty or missing = no check (e.g. the list page). */
+  startBlockers?: string[];
 };
+
+function BlockerList({ reasons }: { reasons: string[] }) {
+  if (reasons.length === 1) return <>{reasons[0]}</>;
+  return (
+    <ul className="list-disc space-y-0.5 pl-4">
+      {reasons.map((reason) => (
+        <li key={reason}>{reason}</li>
+      ))}
+    </ul>
+  );
+}
 
 export function ExperimentStatusControl({
   projectId,
@@ -48,6 +62,7 @@ export function ExperimentStatusControl({
   status,
   variant,
   experimentId,
+  startBlockers = [],
 }: ExperimentStatusControlProps) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -135,21 +150,42 @@ export function ExperimentStatusControl({
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-40 border-border bg-popover p-1">
-            {[status, ...ALLOWED_NEXT[status]].map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (option !== status) requestStatus(option);
-                }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary"
-              >
-                <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[option])} />
-                <span className="flex-1 text-left">{option}</span>
-                {option === status && <Check className="h-4 w-4 shrink-0 text-muted-foreground" />}
-              </button>
-            ))}
+            {[status, ...ALLOWED_NEXT[status]].map((option) => {
+              const optionBlocked = option === 'running' && option !== status && startBlockers.length > 0;
+
+              const item = (
+                <button
+                  key={option}
+                  type="button"
+                  disabled={optionBlocked}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (option !== status) requestStatus(option);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[option])} />
+                  <span className="flex-1 text-left">{option}</span>
+                  {option === status && <Check className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                </button>
+              );
+
+              return optionBlocked ? (
+                <Tooltip key={option}>
+                  <TooltipTrigger asChild>
+                    {/* A disabled button sends no mouse events, so the tooltip sits on this span */}
+                    <span tabIndex={0} className="block cursor-not-allowed rounded-md">
+                      {item}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    <BlockerList reasons={startBlockers} />
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                item
+              );
+            })}
           </PopoverContent>
         </Popover>
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
@@ -163,23 +199,43 @@ export function ExperimentStatusControl({
   // traffic but isn't destructive to any data, so it gets a quieter
   // primary-tinted outline instead of the same solid fill.
   const isStopping = next === 'stopped';
+  const blocked = next === 'running' && startBlockers.length > 0;
+
+  const button = (
+    <Button
+      type="button"
+      loading={pending}
+      disabled={blocked}
+      onClick={() => requestStatus(next)}
+      variant={isStopping ? 'outline' : 'default'}
+      className={
+        isStopping
+          ? 'border-primary/40 text-primary hover:bg-primary/10 hover:text-primary'
+          : 'bg-primary/85 hover:bg-primary/95'
+      }
+    >
+      {status === 'draft' && <Rocket />}
+      {label}
+    </Button>
+  );
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button
-        type="button"
-        loading={pending}
-        onClick={() => requestStatus(next)}
-        variant={isStopping ? 'outline' : 'default'}
-        className={
-          isStopping
-            ? 'border-primary/40 text-primary hover:bg-primary/10 hover:text-primary'
-            : 'bg-primary/85 hover:bg-primary/95'
-        }
-      >
-        {status === 'draft' && <Rocket />}
-        {label}
-      </Button>
+      {blocked ? (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {/* A disabled button sends no mouse events, so the tooltip sits on this span */}
+            <span tabIndex={0} className="inline-flex cursor-not-allowed rounded-md">
+              {button}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" align="end">
+            <BlockerList reasons={startBlockers} />
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        button
+      )}
       {error && <p className="max-w-xs text-right text-xs text-destructive">{error}</p>}
       {confirmDialog}
     </div>

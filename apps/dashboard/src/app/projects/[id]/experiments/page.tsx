@@ -4,6 +4,7 @@ import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
 import type {Environment, ExperimentSummary } from '@/lib/types';
+import { startBlockerMessages } from '@/lib/start-blockers';
 
 export default async function ExperimentsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,6 +27,7 @@ export default async function ExperimentsPage({ params }: { params: Promise<{ id
     conversionEvent: null,
     result: { label: 'No data', tone: 'no-data' },
     seed: 0,
+    startBlockers: startBlockerMessages(experiment.start_blockers),
   }));
 
   return (
