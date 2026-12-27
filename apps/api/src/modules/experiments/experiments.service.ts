@@ -4,32 +4,34 @@ import { HttpStatus } from '../../lib/http-status.ts';
 import { withTransaction } from '../../db.ts';
 import { writeAuditLog } from '../../lib/audit.ts';
 import { constraintName, isForeignKeyViolation, isUniqueViolation } from '../../lib/db-errors.ts';
-
+import { getStartBlockers, READINESS_COLUMNS, withStartBlockers } from './readiness.ts';
 
 export async function listExperiments(
   projectId: number,
   filters: { environmentId?: number; folderId?: number },
 ) {
   const { rows } = await pool.query(
-    `SELECT id, key, name, status, environment_id, folder_id, created_at
-     FROM experiments
-     WHERE project_id = $1 AND archived_at IS NULL
-       AND ($2::bigint IS NULL OR environment_id = $2)
-       AND ($3::bigint IS NULL OR folder_id = $3)
-     ORDER BY created_at DESC`,
-    [projectId, filters.environmentId ?? null, filters.folderId ?? null],
-  );
-  return rows;
+  `SELECT e.id, e.key, e.name, e.status, e.environment_id, e.folder_id, e.created_at,
+          ${READINESS_COLUMNS}
+   FROM experiments e
+   WHERE e.project_id = $1 AND e.archived_at IS NULL
+     AND ($2::bigint IS NULL OR e.environment_id = $2)
+     AND ($3::bigint IS NULL OR e.folder_id = $3)
+   ORDER BY e.created_at DESC`,
+  [projectId, filters.environmentId ?? null, filters.folderId ?? null],
+);
+return rows.map(withStartBlockers);
 }
 
 export async function getExperiment(projectId: number, experimentId: number) {
   const { rows: [experiment] } = await pool.query(
-    `SELECT id, key, name, description, status, environment_id, folder_id,
-            targeting, seed, archived_at, created_at, updated_at
-     FROM experiments
-     WHERE id = $1 AND project_id = $2`,
-    [experimentId, projectId],
-  );
+  `SELECT e.id, e.key, e.name, e.description, e.status, e.environment_id, e.folder_id,
+          e.targeting, e.seed, e.archived_at, e.created_at, e.updated_at,
+          ${READINESS_COLUMNS}
+   FROM experiments e
+   WHERE e.id = $1 AND e.project_id = $2`,
+  [experimentId, projectId],
+);
 
   if (!experiment) {
     throw new AppError(HttpStatus.NOT_FOUND, 'EXPERIMENT_NOT_FOUND', 'Experiment not found');
@@ -52,7 +54,7 @@ export async function getExperiment(projectId: number, experimentId: number) {
     [experimentId],
   );
 
-  return { ...experiment, variants, goals };
+  return { ...withStartBlockers(experiment), variants, goals };
 }
 
 export async function createExperiment(
@@ -442,43 +444,20 @@ export async function changeStatus(
       );
     }
 
-    // 2. Ready check before going live
-    if (status === 'running') {
-      const { rows: [check] } = await client.query(
-        `SELECT count(*)::int                           AS total,
-                count(*) FILTER (WHERE is_control)::int AS controls,
-                coalesce(sum(weight), 0)::int           AS weight_sum
-         FROM variants
-         WHERE experiment_id = $1`,
-        [experimentId],
-      );
+   // 2. Ready check before going live (same rule the list and detail endpoints report)
+if (status === 'running') {
+  const { rows: [facts] } = await client.query(
+    `SELECT e.status, ${READINESS_COLUMNS} FROM experiments e WHERE e.id = $1`,
+    [experimentId],
+  );
 
-      if (check.total < 2 || check.controls !== 1 || check.weight_sum !== 100) {
-        throw new AppError(
-          HttpStatus.CONFLICT,
-          'EXPERIMENT_NOT_READY',
-          'Needs at least 2 variants, exactly one control, and weights summing to 100',
-        );
-      }
-
-            // Goals: only checked when starting for the first time
-      if (current.status === 'draft') {
-        const { rows: [goalCheck] } = await client.query(
-          `SELECT count(*) FILTER (WHERE is_primary)::int AS primaries
-           FROM experiment_goals
-           WHERE experiment_id = $1`,
-          [experimentId],
-        );
-
-        if (goalCheck.primaries !== 1) {
-          throw new AppError(
-            HttpStatus.CONFLICT,
-            'EXPERIMENT_NOT_READY',
-            'Needs a primary goal before it can start',
-          );
-        }
-      }
-    }
+  const blockers = getStartBlockers(facts);
+  if (blockers.length > 0) {
+    throw new AppError(HttpStatus.CONFLICT, 'EXPERIMENT_NOT_READY', 'This experiment isn’t ready to start', {
+      blockers,
+    });
+  }
+}
 
     // 3. Change it
     const { rows: [experiment] } = await client.query(
