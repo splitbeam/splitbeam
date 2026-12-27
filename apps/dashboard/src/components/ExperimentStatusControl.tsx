@@ -45,6 +45,17 @@ type ExperimentStatusControlProps = {
   startBlockers?: string[];
 };
 
+function BlockerList({ reasons }: { reasons: string[] }) {
+  if (reasons.length === 1) return <>{reasons[0]}</>;
+  return (
+    <ul className="list-disc space-y-0.5 pl-4">
+      {reasons.map((reason) => (
+        <li key={reason}>{reason}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function ExperimentStatusControl({
   projectId,
   experimentName,
@@ -139,21 +150,42 @@ export function ExperimentStatusControl({
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-40 border-border bg-popover p-1">
-            {[status, ...ALLOWED_NEXT[status]].map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  if (option !== status) requestStatus(option);
-                }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary"
-              >
-                <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[option])} />
-                <span className="flex-1 text-left">{option}</span>
-                {option === status && <Check className="h-4 w-4 shrink-0 text-muted-foreground" />}
-              </button>
-            ))}
+            {[status, ...ALLOWED_NEXT[status]].map((option) => {
+              const optionBlocked = option === 'running' && option !== status && startBlockers.length > 0;
+
+              const item = (
+                <button
+                  key={option}
+                  type="button"
+                  disabled={optionBlocked}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (option !== status) requestStatus(option);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50"
+                >
+                  <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[option])} />
+                  <span className="flex-1 text-left">{option}</span>
+                  {option === status && <Check className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                </button>
+              );
+
+              return optionBlocked ? (
+                <Tooltip key={option}>
+                  <TooltipTrigger asChild>
+                    {/* A disabled button sends no mouse events, so the tooltip sits on this span */}
+                    <span tabIndex={0} className="block cursor-not-allowed rounded-md">
+                      {item}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="right">
+                    <BlockerList reasons={startBlockers} />
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                item
+              );
+            })}
           </PopoverContent>
         </Popover>
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
@@ -198,15 +230,7 @@ export function ExperimentStatusControl({
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom" align="end">
-            {startBlockers.length === 1 ? (
-              startBlockers[0]
-            ) : (
-              <ul className="list-disc space-y-0.5 pl-4">
-                {startBlockers.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            )}
+            <BlockerList reasons={startBlockers} />
           </TooltipContent>
         </Tooltip>
       ) : (

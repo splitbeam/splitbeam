@@ -52,6 +52,7 @@ export type ExperimentSummary = {
   environment_id: number;
   folder_id: number | null;
   created_at: string;
+  start_blockers: StartBlocker[];
 };
 
 export type Variant = {
@@ -104,3 +105,6 @@ export type ExperimentResults = {
   goal: { id: number; key: string; name: string };
   variants: ResultsVariant[];
 };
+
+/** Codes from the API: why an experiment can't start yet */
+export type StartBlocker = 'TOO_FEW_VARIANTS' | 'NEEDS_ONE_CONTROL' | 'WEIGHTS_NOT_100' | 'NO_PRIMARY_GOAL';
