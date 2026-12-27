@@ -1,6 +1,6 @@
 'use client';
 
-import { FlaskConical, Home, KeyRound, LayoutDashboard, Tags, type LucideIcon } from 'lucide-react';
+import { FlaskConical, Home, KeyRound, Tags, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FC } from 'react';
@@ -25,7 +25,6 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
     { label: 'Experiments', href: `${basePath}/experiments`, icon: FlaskConical },
     { label: 'Context keys', href: `${basePath}/context-keys`, icon: Tags },
     { label: 'Environments', href: `${basePath}/environments`, icon: KeyRound },
-    { label: 'Dashboard', href: `${basePath}/dashboard`, icon: LayoutDashboard },
   ];
 
   return (
