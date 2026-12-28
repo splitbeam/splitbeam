@@ -9,6 +9,18 @@ import { authRateLimit } from '../../middleware/rate-limit.ts';
 
 export const authRouter = Router();
 
+// TEMPORARY: see what the API receives through proxies, for the rate-limit fix.
+// Remove after measuring (IP addresses are personal data).
+authRouter.use((req, _res, next) => {
+  console.log('[ip-debug]', {
+    path: req.path,
+    ip: req.ip, // what the rate limit uses today
+    forwardedFor: req.headers['x-forwarded-for'], // the list proxies wrote
+    connectedFrom: req.socket.remoteAddress, // who is actually connected
+  });
+  next();
+});
+
 authRouter.post('/signup', authRateLimit, async (req, res) => {
   const input = parseBody(signupSchema, req.body);
   const { user, token } = await signup(input);
