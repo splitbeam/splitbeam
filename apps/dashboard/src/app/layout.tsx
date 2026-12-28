@@ -6,8 +6,11 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'CRO Engine Platform',
-  description: 'Control plane for the CRO Engine experimentation platform',
+  title: {
+    default: 'Splitbeam',
+    template: '%s · Splitbeam',
+  },
+  description: 'Server-side A/B testing: assign users, track conversions and read results',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
