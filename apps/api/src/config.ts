@@ -7,6 +7,9 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   PORT: z.coerce.number().int().positive().default(3000),
   DASHBOARD_ORIGIN: z.url(),
+  // Shared with the dashboard, so the API can trust the client IP it forwards.
+  // Optional: without it, the dashboard's header is simply never trusted.
+  DASHBOARD_PROXY_SECRET: z.string().min(32).optional(),
 });
 
 const result = envSchema.safeParse(process.env);

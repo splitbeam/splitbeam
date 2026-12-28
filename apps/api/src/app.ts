@@ -13,8 +13,9 @@ import { eventsRouter } from './modules/events/events.routes.ts';
 
 export const app = express();
 
-// On Railway, requests come through one proxy. Read the real visitor IP
-// from X-Forwarded-For, so rate limiting counts each visitor separately.
+// Railway sits in front of the API. This setting only affects what Express
+// reports as req.ip and req.protocol. Rate limiting doesn't use req.ip,
+// it uses clientIp(), because Railway's hop count isn't fixed.
 app.set('trust proxy', 1);
 
 // Security headers on every response (also removes X-Powered-By)
