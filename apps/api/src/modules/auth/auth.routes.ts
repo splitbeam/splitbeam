@@ -6,23 +6,8 @@ import { signup, login, logout } from './auth.service.ts';
 import { SESSION_COOKIE, sessionCookieOptions } from './session.ts';
 import { requireAuth } from '../../middleware/require-auth.ts';
 import { authRateLimit } from '../../middleware/rate-limit.ts';
-import { clientIp } from '../../lib/client-ip.ts';
 
 export const authRouter = Router();
-
-// TEMPORARY: see what the API receives through proxies, for the rate-limit fix.
-// Remove after measuring (IP addresses are personal data).
-authRouter.use((req, _res, next) => {
-  console.log('[ip-debug]', {
-    path: req.path,
-    ip: req.ip, // Express's guess (no longer used for rate limiting)
-    forwardedFor: req.headers['x-forwarded-for'], // the list proxies wrote
-    realIp: req.headers['x-real-ip'], // what Railway says is the client
-    clientIp: clientIp(req), // what the rate limit now uses
-    connectedFrom: req.socket.remoteAddress, // who is actually connected
-  });
-  next();
-});
 
 authRouter.post('/signup', authRateLimit, async (req, res) => {
   const input = parseBody(signupSchema, req.body);
