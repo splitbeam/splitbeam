@@ -16,6 +16,7 @@ authRouter.use((req, _res, next) => {
     path: req.path,
     ip: req.ip, // what the rate limit uses today
     forwardedFor: req.headers['x-forwarded-for'], // the list proxies wrote
+    realIp: req.headers['x-real-ip'], // what Railway says is the client
     connectedFrom: req.socket.remoteAddress, // who is actually connected
   });
   next();
