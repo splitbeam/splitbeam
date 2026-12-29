@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/auth';
 import type { ProjectSummary } from '@/lib/types';
 import { NewProjectDialog } from '@/components/NewProjectDialog';
 import { ProjectCardMenu } from '@/components/ProjectCardMenu';
+import { DateTime } from '@/components/ui/date-time';
 import { getAvatarColor, getInitials } from '@/lib/avatar-color';
 import { cn } from '@/lib/utils';
 
@@ -55,8 +56,8 @@ export default async function ProjectsPage() {
                   </span>
                   <div className="min-w-0">
                     <div className="truncate font-semibold">{project.name}</div>
-                    <div className="mt-0.5 font-mono text-xs text-muted-foreground">
-                      Created {project.created_at.slice(0, 10)}
+                    <div className="mt-0.5 text-xs text-muted-foreground">
+                      Created <DateTime value={project.created_at} />
                     </div>
                   </div>
                 </div>

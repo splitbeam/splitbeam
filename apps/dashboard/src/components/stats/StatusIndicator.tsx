@@ -1,6 +1,6 @@
 import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 import type { FC } from 'react';
-import { STATUS_DOT_CLASS } from '@/components/stats/StatusBadge';
+import { STATUS_DOT_CLASS, STATUS_LABEL } from '@/components/stats/StatusBadge';
 import { cn } from '@/lib/utils';
 
 const LABEL_CLASS: Record<ExperimentStatus, string> = {
@@ -19,6 +19,6 @@ type StatusIndicatorProps = { status: ExperimentStatus };
 export const StatusIndicator: FC<StatusIndicatorProps> = ({ status }) => (
   <span className="inline-flex items-center gap-1.5 text-sm font-medium">
     <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[status])} />
-    <span className={cn('capitalize', LABEL_CLASS[status])}>{status}</span>
+    <span className={LABEL_CLASS[status]}>{STATUS_LABEL[status]}</span>
   </span>
 );

@@ -29,7 +29,7 @@ export function EnvironmentActionsMenu({
             <MoreVertical className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-48 border-border bg-popover p-1">
+        <PopoverContent align="end" className="w-48 p-1">
           {apiKey && (
             <button
               type="button"

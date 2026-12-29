@@ -4,7 +4,7 @@ import { validateConfig, type ExperimentConfig } from '@splitbeam/assignment-eng
 import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { LockedWhileRunning } from '@/components/experiment-detail/LockedWhileRunning';
+import { LockedEditButton } from '@/components/experiment-detail/LockedEditButton';
 import { VariantSplitFlow } from '@/components/experiment-detail/VariantSplitFlow';
 import { VariantsEditor } from '@/components/experiment-detail/VariantsEditor';
 import { Button } from '@/components/ui/button';
@@ -116,7 +116,11 @@ export function VariantsCard({
             </p>
           </div>
           {status === 'running' ? (
-            <LockedWhileRunning />
+            <LockedEditButton
+              label="Edit variants"
+              title="Variants can't change while running"
+              detail="Stop the experiment to edit them."
+            />
           ) : (
             <Dialog open={open} onOpenChange={handleOpenChange}>
               <DialogTrigger asChild>

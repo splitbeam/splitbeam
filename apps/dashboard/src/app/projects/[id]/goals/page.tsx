@@ -1,12 +1,12 @@
 import { notFound } from 'next/navigation';
 import { CopyKeyButton } from '@/components/CopyKeyButton';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
 import type { Goal } from '@/lib/types';
 import { CreateGoalForm } from '@/components/CreateGoalForm';
 import { GoalActionsMenu } from '@/components/GoalActionsMenu';
+import { DateTime } from '@/components/ui/date-time';
 
 export default async function GoalsPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -18,13 +18,6 @@ export default async function GoalsPage({ params }: { params: Promise<{ id: stri
 
     return (
         <div>
-            <PageBreadcrumb
-                items={[
-                    { label: 'Projects', href: '/projects' },
-                    { label: project.name, href: `/projects/${id}` },
-                    { label: 'Goals' },
-                ]}
-            />
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold tracking-tight">Goals</h1>
                 <CreateGoalForm projectId={id} />
@@ -58,7 +51,7 @@ export default async function GoalsPage({ params }: { params: Promise<{ id: stri
                                             <CopyKeyButton value={goal.key} />
                                         </div>
                                     </TableCell>
-                                    <TableCell>{goal.created_at.slice(0, 10)}</TableCell>
+                                    <TableCell><DateTime value={goal.created_at} /></TableCell>
                                     <TableCell className="text-right">
   <GoalActionsMenu projectId={id} goalId={goal.id} goalName={goal.name} />
 </TableCell>

@@ -9,7 +9,9 @@
     --foreground: 222 42% 95%;
     --card: 227 48% 14%;
     --card-foreground: 222 42% 95%;
-    --popover: 227 48% 14%;
+    /* One step lighter than cards: floating menus sit above the page */
+    --popover: 227 42% 18%;
+    --popover-border: 228 35% 28%;
     --popover-foreground: 222 42% 95%;
     --primary: 243 75% 59%;
     --primary-foreground: 0 0% 100%;

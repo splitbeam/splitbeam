@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { Card } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
@@ -18,7 +17,6 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
 
   return (
     <div>
-      <PageBreadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: project.name }]} />
       <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
 
       <div className="mt-8 grid max-w-2xl grid-cols-3 gap-4">

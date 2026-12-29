@@ -59,7 +59,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-[--radix-popover-trigger-width] border-border bg-popover p-0">
+      <PopoverContent align="start" className="w-[--radix-popover-trigger-width] p-0">
         <Command className="bg-transparent">
           <CommandInput placeholder="Search..."  />
           <CommandList>
@@ -68,7 +68,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
               <CommandItem
                 value={ALL_PROJECTS_LABEL}
                 onSelect={() => navigateTo('/projects')}
-                className="gap-3 data-[selected=true]:bg-secondary"
+                className="gap-3 data-[selected=true]:bg-foreground/[0.06]"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
                   ALL
@@ -83,7 +83,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
                   onSelect={() =>
                     project.id === currentProjectId ? setIsOpen(false) : navigateTo(sameSectionIn(project.id, pathname))
                   }
-                  className="gap-3 data-[selected=true]:bg-secondary"
+                  className="gap-3 data-[selected=true]:bg-foreground/[0.06]"
                 >
                   <span
                     className={cn(

@@ -25,7 +25,7 @@ export const AccountMenu: FC<AccountMenuProps> = ({ email }) => {
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-auto border-border bg-popover p-2">
+      <PopoverContent align="end" className="w-auto p-2">
         <LogoutButton />
       </PopoverContent>
     </Popover>

@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ContextKeysTable } from '@/components/ContextKeysTable';
 import { CreateContextKeyForm } from '@/components/CreateContextKeyForm';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
 import type { ContextKey } from '@/lib/types';
@@ -20,13 +19,6 @@ export default async function ContextKeysPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <PageBreadcrumb
-        items={[
-          { label: 'Projects', href: '/projects' },
-          { label: projectName, href: `/projects/${id}` },
-          { label: 'Context keys' },
-        ]}
-      />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Context keys</h1>
         <CreateContextKeyForm projectId={id} />

@@ -12,6 +12,8 @@ export async function listExperiments(
 ) {
   const { rows } = await pool.query(
   `SELECT e.id, e.key, e.name, e.status, e.environment_id, e.folder_id, e.created_at,
+          (SELECT g.name FROM experiment_goals eg JOIN goals g ON g.id = eg.goal_id
+           WHERE eg.experiment_id = e.id AND eg.is_primary) AS primary_goal_name,
           ${READINESS_COLUMNS}
    FROM experiments e
    WHERE e.project_id = $1 AND e.archived_at IS NULL

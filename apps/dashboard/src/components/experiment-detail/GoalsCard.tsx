@@ -1,8 +1,9 @@
 'use client';
 
-import { Lock, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { LockedEditButton } from '@/components/experiment-detail/LockedEditButton';
 import { MultiSelect } from '@/components/MultiSelect';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -153,9 +154,11 @@ export function GoalsCard({
                             </DialogContent>
                         </Dialog>
                     ) : (
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Lock className="h-3.5 w-3.5" /> Locked after start
-                        </span>
+                        <LockedEditButton
+                            label="Edit goals"
+                            title="Goals can't change after the experiment starts"
+                            detail="Results are measured against them, so they stay fixed."
+                        />
                     )}
                 </div>
 
