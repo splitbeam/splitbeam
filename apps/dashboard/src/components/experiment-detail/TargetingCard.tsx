@@ -133,7 +133,7 @@ export function TargetingCard({
               {targeting.map((rule, index) => (
                 <li key={`${rule.attribute}-${index}`} className="font-mono text-xs">
                   {labelByAttribute[rule.attribute] ?? rule.attribute}{' '}
-                  <span className="text-primary">{OPERATOR_LABELS[rule.operator as TargetingOperator]}</span>{' '}
+                  <span className="text-link">{OPERATOR_LABELS[rule.operator as TargetingOperator]}</span>{' '}
                   {formatRuleValue(rule.value)}
                 </li>
               ))}

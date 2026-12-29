@@ -131,7 +131,7 @@ export function TargetingRulesEditor({
           variant="ghost"
           disabled={contextKeys.length === 0 || atRuleLimit}
           onClick={addRule}
-          className="h-auto gap-2 px-1 text-base font-medium text-primary hover:bg-transparent hover:text-primary/80"
+          className="h-auto gap-2 px-1 text-base font-medium text-link hover:bg-transparent hover:text-link/80"
         >
           <Plus className="h-5 w-5" />
           Add targeting rule

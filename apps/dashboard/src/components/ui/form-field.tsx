@@ -12,6 +12,8 @@ type Counter = { value: string; max: number };
 type FormFieldProps = {
   id: string;
   label: string;
+  /** Used in the error text when the label is a question ("Name is required", not "What should we call you? is required") */
+  errorLabel?: string;
   optional?: boolean;
   /** A predicate message ("is required"), read after the label: "Name is required". */
   error?: { message?: string };
@@ -31,7 +33,7 @@ const CharacterCount: FC<Counter> = ({ value, max }) => {
   );
 };
 
-export const FormField: FC<FormFieldProps> = ({ id, label, optional = false, error, help, counter, children }) => {
+export const FormField: FC<FormFieldProps> = ({ id, label, errorLabel, optional = false, error, help, counter, children }) => {
   const { message } = error || {};
   const errorId = `${id}-error`;
   const helpId = `${id}-help`;
@@ -50,7 +52,7 @@ export const FormField: FC<FormFieldProps> = ({ id, label, optional = false, err
         {children}
       </Slot>
       {message ? (
-        <InlineError id={errorId} message={`${label} ${message}`} />
+        <InlineError id={errorId} message={`${errorLabel ?? label} ${message}`} />
       ) : (
         help && (
           <p id={helpId} className="mt-2 text-sm text-muted-foreground">

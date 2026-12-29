@@ -210,7 +210,7 @@ export function ExperimentStatusControl({
       variant={isStopping ? 'outline' : 'default'}
       className={
         isStopping
-          ? 'border-primary/40 text-primary hover:bg-primary/10 hover:text-primary'
+          ? 'border-primary/50 text-link hover:bg-primary/10 hover:text-link'
           : 'bg-primary/85 hover:bg-primary/95'
       }
     >
