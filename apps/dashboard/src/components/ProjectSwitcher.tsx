@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ChevronDown } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState, type FC } from 'react';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -19,9 +19,20 @@ type ProjectSwitcherProps = {
 
 const ALL_PROJECTS_LABEL = 'All Projects';
 
+/**
+ * The same section in another project: /projects/2/goals → /projects/5/goals.
+ * Only the first part after the project id is kept, because deeper pages
+ * (e.g. /experiments/19) belong to the old project and don't exist in the new one.
+ */
+function sameSectionIn(projectId: string, pathname: string): string {
+  const section = pathname.split('/')[3]; // ['', 'projects', ':id', section, ...]
+  return section ? `/projects/${projectId}/${section}` : `/projects/${projectId}`;
+}
+
 export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentProjectId, currentProjectName }) => {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   const navigateTo = (href: string) => {
     setIsOpen(false);
@@ -69,7 +80,9 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
                 <CommandItem
                   key={project.id}
                   value={project.name}
-                  onSelect={() => navigateTo(`/projects/${project.id}`)}
+                  onSelect={() =>
+                    project.id === currentProjectId ? setIsOpen(false) : navigateTo(sameSectionIn(project.id, pathname))
+                  }
                   className="gap-3 data-[selected=true]:bg-secondary"
                 >
                   <span
