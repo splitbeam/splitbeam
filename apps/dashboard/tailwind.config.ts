@@ -5,6 +5,18 @@ export default {
     content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
   	extend: {
+  		// One type scale for the whole app, in px so the 14px root (globals.css) doesn't shrink it.
+  		// caption = xs, small = sm, body = base, title = lg, page = 2xl, display = 3xl/4xl (auth only)
+  		fontSize: {
+  			xs: ['12px', { lineHeight: '16px' }],
+  			sm: ['13px', { lineHeight: '20px' }],
+  			base: ['14px', { lineHeight: '20px' }],
+  			lg: ['16px', { lineHeight: '24px' }],
+  			xl: ['18px', { lineHeight: '26px' }],
+  			'2xl': ['22px', { lineHeight: '30px' }],
+  			'3xl': ['26px', { lineHeight: '34px' }],
+  			'4xl': ['36px', { lineHeight: '42px' }]
+  		},
   		borderRadius: {
   			lg: 'var(--radius)',
   			md: 'calc(var(--radius) - 2px)',

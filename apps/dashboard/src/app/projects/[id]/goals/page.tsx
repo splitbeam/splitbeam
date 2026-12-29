@@ -26,7 +26,7 @@ export default async function GoalsPage({ params }: { params: Promise<{ id: stri
                 ]}
             />
             <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Goals</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">Goals</h1>
                 <CreateGoalForm projectId={id} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">

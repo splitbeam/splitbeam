@@ -72,7 +72,7 @@ export function TargetingCard({
       <CardContent>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-sm font-semibold">Targeting</p>
+            <p className="mb-1 text-lg font-semibold">Targeting</p>
             <p className="mb-4 text-xs text-muted-foreground">Who is eligible to see this experiment.</p>
           </div>
           {status === 'running' ? (
@@ -91,7 +91,7 @@ export function TargetingCard({
                 onEscapeKeyDown={(e) => e.preventDefault()}
               >
                 <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-                  <DialogTitle className="text-2xl">Edit targeting</DialogTitle>
+                  <DialogTitle>Edit targeting</DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSave} className="flex flex-1 flex-col overflow-hidden">

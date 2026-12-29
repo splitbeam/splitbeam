@@ -113,7 +113,7 @@ function RenameGoalDialog({ projectId, goalId, goalName, open, onOpenChange }: D
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[85vh] w-full max-w-4xl flex-col gap-0 overflow-hidden border-border bg-card p-0">
         <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-          <DialogTitle className="text-2xl">Rename goal</DialogTitle>
+          <DialogTitle>Rename goal</DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} noValidate>
           <div className="space-y-6 px-10 py-6">

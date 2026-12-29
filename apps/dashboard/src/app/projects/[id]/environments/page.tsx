@@ -31,7 +31,7 @@ export default async function EnvironmentsPage({ params }: { params: Promise<{ i
         ]}
       />
       <div className="flex items-center justify-between">
-  <h1 className="text-2xl font-bold">Environments</h1>
+  <h1 className="text-2xl font-semibold tracking-tight">Environments</h1>
   {project.role === 'admin' && <CreateEnvironmentForm projectId={id} />}
 </div>
       <p className="mt-1 text-sm text-muted-foreground">

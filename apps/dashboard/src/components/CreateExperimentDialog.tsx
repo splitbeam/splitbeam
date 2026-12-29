@@ -82,7 +82,7 @@ export function CreateExperimentDialog({ projectId, environments }: { projectId:
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-          <DialogTitle className="text-2xl">New experiment</DialogTitle>
+          <DialogTitle>New experiment</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">

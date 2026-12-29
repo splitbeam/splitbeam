@@ -110,7 +110,7 @@ export function VariantsCard({
       <CardContent>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-sm font-semibold">Variants</p>
+            <p className="mb-1 text-lg font-semibold">Variants</p>
             <p className="mb-4 text-xs text-muted-foreground">
               How eligible visitors are split across variants. The first variant is the control.
             </p>
@@ -131,7 +131,7 @@ export function VariantsCard({
                 onEscapeKeyDown={(e) => e.preventDefault()}
               >
                 <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-                  <DialogTitle className="text-2xl">Edit variants</DialogTitle>
+                  <DialogTitle>Edit variants</DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSave} className="flex flex-1 flex-col overflow-hidden">

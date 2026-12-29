@@ -29,7 +29,7 @@ export const VariantSplitFlow: FC<VariantSplitFlowProps> = ({ variants }) => {
             past the label's other side — a gap around the text instead of a
             rule drawn through it. */}
         <path d={`M${branchWidth / 2} 0 V12`} fill="none" className="stroke-border" strokeWidth={1.5} />
-        <text x={branchWidth / 2} y={24} textAnchor="middle" className="fill-muted-foreground text-[10px] font-mono">
+        <text x={branchWidth / 2} y={24} textAnchor="middle" className="fill-muted-foreground font-mono text-xs">
           % split
         </text>
         <path d={`M${branchWidth / 2} 28 V32`} fill="none" className="stroke-border" strokeWidth={1.5} />
@@ -61,7 +61,7 @@ export const VariantSplitFlow: FC<VariantSplitFlowProps> = ({ variants }) => {
             <div className="p-4">
               <div className="flex items-center gap-2 font-mono text-sm">
                 <span
-                  className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
                   style={{ borderColor: seriesColor(index), color: seriesColor(index) }}
                 >
                   {index}

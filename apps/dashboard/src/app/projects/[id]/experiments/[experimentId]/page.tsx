@@ -72,7 +72,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
       />
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">{experiment.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{experiment.name}</h1>
           <div className="mt-1 flex items-center gap-2">
             <code className="text-xs text-muted-foreground">{experiment.key}</code>
             <span className="text-border">·</span>
@@ -148,7 +148,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
 
           <Card>
             <CardContent>
-              <p className="mb-3 text-sm font-semibold">Experiment info</p>
+              <p className="mb-3 text-lg font-semibold">Experiment info</p>
               <dl className="divide-y divide-border text-sm">
                 <div className="flex justify-between py-2">
                   <dt className="text-muted-foreground">Created</dt>
@@ -185,7 +185,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
         <>
           <Card>
             <CardContent>
-              <p className="mb-1 text-sm font-semibold">Results · {results.goal.name}</p>
+              <p className="mb-1 text-lg font-semibold">Results · {results.goal.name}</p>
               <p className="mb-5 text-xs text-muted-foreground">Conversion rate with 95% confidence interval</p>
               <VariantResultsChart
                 results={analysis!.results}
@@ -205,7 +205,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
 
           <Card>
             <CardContent>
-              <p className="mb-3 text-sm font-semibold">Observed traffic split</p>
+              <p className="mb-3 text-lg font-semibold">Observed traffic split</p>
               <ObservedSplitBar
                 variants={variantLabels}
                 observedVisitors={observedVisitors}

@@ -19,7 +19,7 @@ export default async function ProjectOverviewPage({ params }: { params: Promise<
   return (
     <div>
       <PageBreadcrumb items={[{ label: 'Projects', href: '/projects' }, { label: project.name }]} />
-      <h1 className="text-2xl font-bold">{project.name}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
 
       <div className="mt-8 grid max-w-2xl grid-cols-3 gap-4">
         <StatCard label="Experiments" value={experiments.length} href={`/projects/${id}/experiments`} />
@@ -34,7 +34,7 @@ function StatCard({ label, value, href }: { label: string; value: number; href: 
   return (
     <Card className="p-5 hover:border-ring/40">
       <Link href={href}>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-2xl font-semibold tabular-nums">{value}</div>
         <div className="mt-1 text-sm text-muted-foreground">{label}</div>
       </Link>
     </Card>

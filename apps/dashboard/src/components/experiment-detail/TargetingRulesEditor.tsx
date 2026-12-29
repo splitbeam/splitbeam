@@ -60,7 +60,7 @@ export function TargetingRulesEditor({
         return (
           <div key={rule.id} className="flex items-end gap-3">
             <div className="flex-1">
-              <Label className="text-sm">Attribute</Label>
+              <Label>Attribute</Label>
               <Select
                 value={rule.attribute}
                 onValueChange={(nextAttribute) => {
@@ -86,7 +86,7 @@ export function TargetingRulesEditor({
               </Select>
             </div>
             <div>
-              <Label className="text-sm">Operator</Label>
+              <Label>Operator</Label>
               <OperatorSelect
                 value={rule.operator}
                 options={allowedOperators}
@@ -101,7 +101,7 @@ export function TargetingRulesEditor({
               />
             </div>
             <div className="flex-1">
-              <Label className="text-sm">Value</Label>
+              <Label>Value</Label>
               <TagInput
                 values={rule.value}
                 type={keyType}
@@ -111,7 +111,7 @@ export function TargetingRulesEditor({
               />
             </div>
             <div>
-              <Label className="invisible text-sm">Remove</Label>
+              <Label className="invisible">Remove</Label>
               <Button
                 type="button"
                 variant="ghost"

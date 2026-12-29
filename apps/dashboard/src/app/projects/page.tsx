@@ -21,7 +21,7 @@ export default async function ProjectsPage() {
   return (
     <main className="mx-auto w-full max-w-5xl overflow-y-auto px-6 py-12">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold">Projects</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Projects</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {projects.length} project{projects.length === 1 ? '' : 's'}
         </p>
@@ -47,7 +47,7 @@ export default async function ProjectsPage() {
                 <div className="flex items-center gap-3 pr-16">
                   <span
                     className={cn(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-xs font-bold text-white',
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-xs font-semibold text-white',
                       getAvatarColor(String(project.id))
                     )}
                   >

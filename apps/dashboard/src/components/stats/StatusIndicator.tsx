@@ -17,7 +17,7 @@ type StatusIndicatorProps = { status: ExperimentStatus };
  * StatusBadge for the pill version used elsewhere.
  */
 export const StatusIndicator: FC<StatusIndicatorProps> = ({ status }) => (
-  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium">
+  <span className="inline-flex items-center gap-1.5 text-sm font-medium">
     <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[status])} />
     <span className={cn('capitalize', LABEL_CLASS[status])}>{status}</span>
   </span>

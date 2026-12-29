@@ -37,7 +37,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
         >
           <span
             className={cn(
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-bold text-white',
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-xs font-semibold text-white',
               getAvatarColor(currentProjectId)
             )}
           >
@@ -59,7 +59,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
                 onSelect={() => navigateTo('/projects')}
                 className="gap-3 data-[selected=true]:bg-secondary"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-[10px] font-bold text-primary-foreground">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-semibold text-primary-foreground">
                   ALL
                 </span>
                 <span className="truncate font-medium">{ALL_PROJECTS_LABEL}</span>
@@ -74,7 +74,7 @@ export const ProjectSwitcher: FC<ProjectSwitcherProps> = ({ projects, currentPro
                 >
                   <span
                     className={cn(
-                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white',
+                      'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold text-white',
                       getAvatarColor(project.id)
                     )}
                   >

@@ -66,7 +66,7 @@ export const VariantResultsChart: FC<VariantResultsChartProps> = ({
                 <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: color }} />
                 <span>
                   {labelByKey[result.variantKey] ?? result.variantKey}
-                  <span className="block text-[11px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {isBaseline ? 'baseline · ' : ''}
                     {`n=${visitors}`}
                     {lowSample ? ' · low sample' : ''}
@@ -100,8 +100,8 @@ export const VariantResultsChart: FC<VariantResultsChartProps> = ({
               </div>
 
               <div className="self-center text-right" style={{ gridRow: row }}>
-                <span className="block font-mono text-sm font-bold tabular-nums">{pct(result.conversionRate)}</span>
-                <span className={cn('text-[11px]', isBaseline ? 'text-muted-foreground' : verdict && VERDICT_LABEL_CLASS[verdict.tone])}>
+                <span className="block font-mono text-sm font-semibold tabular-nums">{pct(result.conversionRate)}</span>
+                <span className={cn('text-xs', isBaseline ? 'text-muted-foreground' : verdict && VERDICT_LABEL_CLASS[verdict.tone])}>
                   {isBaseline ? 'baseline' : verdict?.label.toLowerCase()}
                 </span>
               </div>
@@ -110,7 +110,7 @@ export const VariantResultsChart: FC<VariantResultsChartProps> = ({
         })}
       </div>
 
-      <div className="mt-1 grid text-[10.5px] text-muted-foreground" style={{ gridTemplateColumns: '168px 1fr 130px' }}>
+      <div className="mt-1 grid text-xs text-muted-foreground" style={{ gridTemplateColumns: '168px 1fr 130px' }}>
         <div />
         <div className="flex justify-between">
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (

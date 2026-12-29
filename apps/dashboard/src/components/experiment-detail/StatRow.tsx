@@ -33,7 +33,7 @@ export const StatRow: FC<StatRowProps> = ({
       <CardContent className="flex flex-wrap gap-10">
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {stat.label}
             </span>
             <span className={cn('font-mono text-xl font-semibold tabular-nums', stat.flag && 'text-destructive')}>
