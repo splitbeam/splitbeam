@@ -83,7 +83,7 @@ export function GoalsCard({
             <CardContent>
                 <div className="flex items-start justify-between gap-4">
                     <div>
-                        <p className="mb-1 text-sm font-semibold">Goals</p>
+                        <p className="mb-1 text-lg font-semibold">Goals</p>
                         <p className="mb-4 text-xs text-muted-foreground">
                             What this experiment measures. The primary goal decides the result.
                         </p>
@@ -97,7 +97,7 @@ export function GoalsCard({
                             </DialogTrigger>
                             <DialogContent className="flex max-h-[85vh] w-full max-w-4xl flex-col gap-0 overflow-hidden border-border bg-card p-0">
                                 <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-                                    <DialogTitle className="text-2xl">Edit goals</DialogTitle>
+                                    <DialogTitle>Edit goals</DialogTitle>
                                 </DialogHeader>
 
                                 <form onSubmit={handleSave}>

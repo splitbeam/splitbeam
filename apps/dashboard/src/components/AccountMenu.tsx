@@ -17,7 +17,7 @@ export const AccountMenu: FC<AccountMenuProps> = ({ email }) => {
           type="button"
           className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary"
         >
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-foreground">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
             {email.charAt(0).toUpperCase()}
           </span>
           <span className="max-w-[14rem] truncate text-muted-foreground">{email}</span>

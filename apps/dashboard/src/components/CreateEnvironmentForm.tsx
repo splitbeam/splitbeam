@@ -48,7 +48,7 @@ export function CreateEnvironmentForm({ projectId }: { projectId: string }) {
       </DialogTrigger>
       <DialogContent className="flex max-h-[85vh] w-full max-w-lg flex-col gap-0 overflow-hidden border-border bg-card p-0">
         <DialogHeader className="shrink-0 border-b border-border px-6 py-5">
-          <DialogTitle className="text-xl">New environment</DialogTitle>
+          <DialogTitle>New environment</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">

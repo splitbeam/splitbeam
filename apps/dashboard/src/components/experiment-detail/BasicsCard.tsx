@@ -70,7 +70,7 @@ export function BasicsCard({
       <CardContent>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-sm font-semibold">Basics</p>
+            <p className="mb-1 text-lg font-semibold">Basics</p>
             <p className="mb-4 text-xs text-muted-foreground">Name and description.</p>
           </div>
           <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -86,7 +86,7 @@ export function BasicsCard({
               onEscapeKeyDown={(e) => e.preventDefault()}
             >
               <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
-                <DialogTitle className="text-2xl">Edit basics</DialogTitle>
+                <DialogTitle>Edit basics</DialogTitle>
               </DialogHeader>
 
               <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col overflow-hidden">

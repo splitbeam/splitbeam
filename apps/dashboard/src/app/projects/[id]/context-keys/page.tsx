@@ -28,7 +28,7 @@ export default async function ContextKeysPage({ params }: { params: Promise<{ id
         ]}
       />
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Context keys</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Context keys</h1>
         <CreateContextKeyForm projectId={id} />
       </div>
       <p className="mt-1 text-sm text-muted-foreground">

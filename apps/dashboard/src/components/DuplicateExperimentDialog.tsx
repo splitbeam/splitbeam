@@ -56,7 +56,7 @@ export function DuplicateExperimentDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex w-full max-w-lg flex-col gap-0 overflow-hidden border-border bg-card p-0">
         <DialogHeader className="border-b border-border px-6 py-5">
-          <DialogTitle className="text-xl">Duplicate experiment</DialogTitle>
+          <DialogTitle>Duplicate experiment</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={onSubmit} noValidate>

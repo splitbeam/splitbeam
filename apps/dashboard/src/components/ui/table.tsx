@@ -22,7 +22,7 @@ export const TableRow: FC<HTMLAttributes<HTMLTableRowElement>> = ({ className, .
 export const TableHead: FC<ThHTMLAttributes<HTMLTableCellElement>> = ({ className, ...props }) => (
   <th
     className={cn(
-      'px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+      'px-4 py-2.5 text-left text-xs font-medium text-muted-foreground',
       className
     )}
     {...props}
