@@ -10,6 +10,7 @@ import { ExperimentStatusControl } from '@/components/ExperimentStatusControl';
 import { Badge, type badgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TabButton, TabsList } from '@/components/ui/tabs';
 import type { ResultSummary } from '@/lib/stats-format';
 import type { Environment } from '@/lib/types';
 
@@ -69,26 +70,17 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
         <CreateExperimentDialog projectId={projectId} environments={environments} />
       </div>
 
-      <div className="mt-6 flex items-center gap-6 border-b border-border">
+      <TabsList className="mt-6">
         {STATUS_TABS.map(({ label, status }) => {
           const count = status ? (countByStatus[status] ?? 0) : experiments.length;
-          const isActive = activeStatus === status;
           return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveStatus(status)}
-              className={`flex items-center gap-2 border-b-2 pb-3 text-sm font-medium ${isActive
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-                }`}
-            >
+            <TabButton key={label} selected={activeStatus === status} onClick={() => setActiveStatus(status)}>
               {label}
               <span className="rounded bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">{count}</span>
-            </button>
+            </TabButton>
           );
         })}
-      </div>
+      </TabsList>
 
       <Input
         type="text"
