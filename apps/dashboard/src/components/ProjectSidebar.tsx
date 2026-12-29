@@ -30,7 +30,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
   ];
 
   return (
-    <aside className="flex w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 py-4">
+    <aside className="flex w-[256px] shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 py-4">
       <ProjectSwitcher projects={projects} currentProjectId={projectId} currentProjectName={projectName} />
 
       <nav className="mt-6 flex flex-col gap-1">
@@ -42,14 +42,14 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
               href={href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                'flex items-center gap-2.5 rounded-md px-3 py-2 text-base font-medium transition-colors',
                 // Quiet wash: a soft white tint for the current page
                 isActive
                   ? 'bg-foreground/[0.07] text-foreground'
                   : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground'
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-[18px] w-[18px]" />
               {label}
             </Link>
           );
