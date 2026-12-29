@@ -12,9 +12,11 @@ type CopyKeyButtonProps = {
    * The parent needs the `group` class.
    */
   hoverOnly?: boolean;
+  /** Says what gets copied, for screen readers and the native tooltip */
+  label?: string;
 };
 
-export function CopyKeyButton({ value, hoverOnly = false }: CopyKeyButtonProps) {
+export function CopyKeyButton({ value, hoverOnly = false, label = 'Copy key' }: CopyKeyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -37,8 +39,8 @@ export function CopyKeyButton({ value, hoverOnly = false }: CopyKeyButtonProps) 
         ]
       )}
       onClick={handleCopy}
-      aria-label={copied ? 'Copied' : 'Copy key'}
-      title={copied ? 'Copied' : 'Copy key'}
+      aria-label={copied ? 'Copied' : label}
+      title={copied ? 'Copied' : label}
     >
       {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
       {/* Says "Copied" to screen readers; the icon change alone isn't announced */}

@@ -21,9 +21,8 @@ type DeleteProjectDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // Where to send the user after a successful delete. Omit to stay on the
-  // current page and just refresh it (the projects list); pass a path (e.g.
-  // "/projects") to navigate away, for use from a page about the project
-  // being deleted.
+  // current page and just refresh it. Settings passes "/projects", which then
+  // picks your next project (or shows "Create a project" if this was the last).
   redirectTo?: string;
 };
 

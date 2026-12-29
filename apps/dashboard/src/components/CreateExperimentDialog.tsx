@@ -21,9 +21,25 @@ const formSchema = createExperimentSchema
   .pick({ name: true, key: true, description: true })
   .extend({ environmentId: z.string().min(1, 'is required') }); // string here, number for the API
 
-export function CreateExperimentDialog({ projectId, environments }: { projectId: string; environments: Environment[] }) {
+export function CreateExperimentDialog({
+  projectId,
+  environments,
+  triggerLabel = 'New experiment',
+  open: openProp,
+  onOpenChange,
+}: {
+  projectId: string;
+  environments: Environment[];
+  /** Button text; the new-project Overview says "Create experiment" */
+  triggerLabel?: string;
+  /** Pass open + onOpenChange to open it from elsewhere (the setup guide); then it renders no button of its own */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : ownOpen;
   const [keyEdited, setKeyEdited] = useState(false);
 
   const { register, handleSubmit, reset, watch, setValue, control, formState, assignServerErrors } = useZodForm(formSchema, {
@@ -39,7 +55,8 @@ export function CreateExperimentDialog({ projectId, environments }: { projectId:
   const { run, pending, error, clearErrors } = useApiRequest();
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    if (controlled) onOpenChange?.(next);
+    else setOwnOpen(next);
     if (!next) {
       reset();
       setKeyEdited(false);
@@ -48,7 +65,7 @@ export function CreateExperimentDialog({ projectId, environments }: { projectId:
   }
 
   const onSubmit = handleSubmit(async (values) => {
-    const body = await run(
+    const body = await run<{ experiment: { id: number } }>(
       `/api/projects/${projectId}/experiments`,
       {
         method: 'POST',
@@ -66,15 +83,17 @@ export function CreateExperimentDialog({ projectId, environments }: { projectId:
     if (!body) return;
 
     handleOpenChange(false);
-    // TODO: go to the new experiment once the detail page uses ids
-    router.refresh();
+    // Straight to the new experiment: variants, targeting and goals are set up there
+    router.push(`/projects/${projectId}/experiments/${body.experiment.id}`);
   });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button type="button">New experiment</Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button type="button">{triggerLabel}</Button>
+        </DialogTrigger>
+      )}
       <DialogContent
         className="flex max-h-[85vh] w-full max-w-4xl flex-col gap-0 overflow-hidden border-border bg-card p-0"
         showCloseButton={false}

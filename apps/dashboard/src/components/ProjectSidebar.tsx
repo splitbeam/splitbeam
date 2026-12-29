@@ -1,9 +1,9 @@
 'use client';
 
-import { FlaskConical, Home, KeyRound, Tags, Target, type LucideIcon } from 'lucide-react';
+import { FlaskConical, Home, KeyRound, Settings, Tags, Target, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { ProjectSwitcher } from '@/components/ProjectSwitcher';
 import { cn } from '@/lib/utils';
 
@@ -15,9 +15,31 @@ type ProjectSidebarProps = {
   projectId: string;
   projectName: string;
   projects: ProjectSidebarProject[];
+  /** "Get started", shown above Settings until setup is done */
+  setupGuide?: ReactNode;
 };
 
-export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName, projects }) => {
+const NavLink: FC<{ item: NavItem; pathname: string }> = ({ item: { label, href, icon: Icon, exact }, pathname }) => {
+  const isActive = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      aria-current={isActive ? 'page' : undefined}
+      className={cn(
+        'flex items-center gap-2.5 rounded-md px-3 py-2 text-base font-medium transition-colors',
+        // Quiet wash: a soft white tint for the current page
+        isActive
+          ? 'bg-foreground/[0.07] text-foreground'
+          : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground'
+      )}
+    >
+      <Icon className="h-[18px] w-[18px]" />
+      {label}
+    </Link>
+  );
+};
+
+export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName, projects, setupGuide }) => {
   const pathname = usePathname();
   const basePath = `/projects/${projectId}`;
 
@@ -33,27 +55,18 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
     <aside className="flex w-[256px] shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 py-4">
       <ProjectSwitcher projects={projects} currentProjectId={projectId} currentProjectName={projectName} />
 
-      <nav className="mt-6 flex flex-col gap-1">
-        {navItems.map(({ label, href, icon: Icon, exact }) => {
-          const isActive = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive ? 'page' : undefined}
-              className={cn(
-                'flex items-center gap-2.5 rounded-md px-3 py-2 text-base font-medium transition-colors',
-                // Quiet wash: a soft white tint for the current page
-                isActive
-                  ? 'bg-foreground/[0.07] text-foreground'
-                  : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground'
-              )}
-            >
-              <Icon className="h-[18px] w-[18px]" />
-              {label}
-            </Link>
-          );
-        })}
+      <nav className="mt-6 flex flex-1 flex-col gap-1">
+        {navItems.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} />
+        ))}
+
+        {/* Settings sits apart at the bottom, like Linear and Vercel */}
+        <div className="mt-auto">
+          {setupGuide}
+          <div className="border-t border-border pt-3">
+            <NavLink item={{ label: 'Settings', href: `${basePath}/settings`, icon: Settings }} pathname={pathname} />
+          </div>
+        </div>
       </nav>
     </aside>
   );

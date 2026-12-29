@@ -1,3 +1,4 @@
+import type pg from 'pg';
 import { pool } from '../../db.ts';
 import { generateApiKey } from '../../lib/api-key.ts';
 import { withTransaction } from '../../db.ts';
@@ -24,7 +25,15 @@ export async function listProjects(userId: number) {
 }
 
 export async function createProject(user: { id: number; email: string }, name: string) {
-  return withTransaction(async (client) => {
+  return withTransaction((client) => createProjectWith(client, user, name));
+}
+
+/**
+ * The project, its admin membership, staging + production environments with
+ * API keys, and the audit entry, all on the given transaction. Signup uses
+ * this too, so a new account and its first project are created together.
+ */
+export async function createProjectWith(client: pg.PoolClient, user: { id: number; email: string }, name: string) {
     const { rows: [project] } = await client.query(
       'INSERT INTO projects (name) VALUES ($1) RETURNING id, name',
       [name],
@@ -57,7 +66,6 @@ export async function createProject(user: { id: number; email: string }, name: s
     });
 
     return { ...project, role: 'admin' };
-  });
 }
 
 export async function getProject(projectId: number) {
