@@ -46,6 +46,7 @@ export default {
   			'input-background': 'hsl(var(--input-background))',
   			ring: 'hsl(var(--ring))',
   			sidebar: 'hsl(var(--sidebar))',
+  			link: 'hsl(var(--link))',
   			success: {
   				DEFAULT: 'hsl(var(--success))',
   				foreground: 'hsl(var(--success-foreground))'

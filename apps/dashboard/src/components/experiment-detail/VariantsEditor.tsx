@@ -118,7 +118,7 @@ export function VariantsEditor({
           variant="ghost"
           onClick={onAdd}
           disabled={variants.length >= VARIANTS_MAX}
-          className="h-auto gap-2 px-1 text-base font-medium text-primary hover:bg-transparent hover:text-primary/80"
+          className="h-auto gap-2 px-1 text-base font-medium text-link hover:bg-transparent hover:text-link/80"
         >
           <Plus className="h-5 w-5" />
           Add variant
