@@ -1,8 +1,11 @@
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExperimentActionsMenu } from '@/components/ExperimentActionsMenu';
 import { ExperimentStatusControl } from '@/components/ExperimentStatusControl';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
+import { CopyKeyButton } from '@/components/CopyKeyButton';
 import { StatusIndicator } from '@/components/stats/StatusIndicator';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { getProject } from '@/lib/projects';
@@ -18,6 +21,7 @@ import { ObservedSplitBar } from '@/components/experiment-detail/ObservedSplitBa
 import { StatRow } from '@/components/experiment-detail/StatRow';
 import { VariantResultsChart } from '@/components/stats/VariantResultsChart';
 import { VariantResultsTable } from '@/components/stats/VariantResultsTable';
+import { DateTime } from '@/components/ui/date-time';
 import { checkSampleRatioMismatch } from '@/lib/srm';
 import { sampleProgress, toAnalysis } from '@/lib/stats-format';
 import { startBlockerMessages } from '@/lib/start-blockers';
@@ -62,19 +66,24 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
 
   return (
     <div>
-      <PageBreadcrumb
-        items={[
-          { label: 'Projects', href: '/projects' },
-          { label: project.name, href: `/projects/${projectId}` },
-          { label: 'Experiments', href: `/projects/${projectId}/experiments` },
-          { label: experiment.name },
-        ]}
-      />
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{experiment.name}</h1>
-          <div className="mt-1 flex items-center gap-2">
-            <code className="text-xs text-muted-foreground">{experiment.key}</code>
+          <div className="flex items-center gap-[12px]">
+            {/* Same ghost style as the ⋮ menu on the right, so the header's two icon buttons match */}
+            <Button asChild variant="ghost" size="icon" className="h-[32px] w-[32px] shrink-0 text-muted-foreground hover:text-foreground">
+              <Link href={`/projects/${projectId}/experiments`} aria-label="Back to experiments">
+                <ArrowLeft className="!size-[18px]" aria-hidden="true" />
+              </Link>
+            </Button>
+            <h1 className="text-2xl font-semibold tracking-tight">{experiment.name}</h1>
+          </div>
+          {/* 44px = the 32px back button + its 12px gap, so this lines up with the title */}
+          <div className="ml-[44px] mt-1 flex items-center gap-2">
+            {/* Hovering the key shows a copy button */}
+            <span className="group -ml-1.5 inline-flex items-center gap-0.5 rounded-md py-0.5 pl-1.5 pr-0.5 transition-colors focus-within:bg-foreground/[0.05] hover:bg-foreground/[0.05]">
+              <code className="text-xs text-muted-foreground">{experiment.key}</code>
+              <CopyKeyButton value={experiment.key} hoverOnly />
+            </span>
             <span className="text-border">·</span>
             <StatusIndicator status={experiment.status} />
             {experiment.archived_at && <span className="text-xs text-muted-foreground">· Archived</span>}
@@ -152,11 +161,11 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
               <dl className="divide-y divide-border text-sm">
                 <div className="flex justify-between py-2">
                   <dt className="text-muted-foreground">Created</dt>
-                  <dd className="font-mono tabular-nums">{experiment.created_at.slice(0, 10)}</dd>
+                  <dd className="tabular-nums"><DateTime value={experiment.created_at} withTime /></dd>
                 </div>
                 <div className="flex justify-between py-2">
                   <dt className="text-muted-foreground">Last updated</dt>
-                  <dd className="font-mono tabular-nums">{experiment.updated_at.slice(0, 10)}</dd>
+                  <dd className="tabular-nums"><DateTime value={experiment.updated_at} withTime /></dd>
                 </div>
               </dl>
             </CardContent>

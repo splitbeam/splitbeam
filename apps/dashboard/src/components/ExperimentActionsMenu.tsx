@@ -7,6 +7,7 @@ import { ArchiveExperimentDialog } from '@/components/ArchiveExperimentDialog';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DuplicateExperimentDialog } from '@/components/DuplicateExperimentDialog';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function ExperimentActionsMenu({
   projectId,
@@ -36,35 +37,55 @@ export function ExperimentActionsMenu({
             <MoreVertical className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-56 border-border bg-popover p-1">
+        <PopoverContent align="end" className="w-56 p-1">
           <button
             type="button"
             onClick={() => {
               setMenuOpen(false);
               setActiveDialog('duplicate');
             }}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/[0.06]"
           >
             <Copy className="h-4 w-4" />
             Duplicate
           </button>
           <div className="my-1 h-px bg-border" />
 
-          <button
-            type="button"
-            disabled={isRunning}
-            onClick={() => {
-              setMenuOpen(false);
-              setActiveDialog('archive');
-            }}
-            className="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent"
-          >
-            <Archive className="mt-0.5 h-4 w-4 shrink-0" />
-            <span className="flex flex-col">
+          {isRunning ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                {/* A disabled button sends no mouse events, so the tooltip sits on this span */}
+                <span tabIndex={0} className="block cursor-not-allowed rounded-md">
+                  <button
+                    type="button"
+                    disabled
+                    className="pointer-events-none flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-muted-foreground opacity-60"
+                  >
+                    <Archive className="h-4 w-4" />
+                    Archive
+                  </button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="left">
+                <div className="space-y-1 py-0.5">
+                  <p className="font-medium">A running experiment can&apos;t be archived</p>
+                  <p className="text-[#4B5470]">Stop it first, then archive it.</p>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setActiveDialog('archive');
+              }}
+              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+            >
+              <Archive className="h-4 w-4" />
               Archive
-              {isRunning && <span className="text-xs text-muted-foreground">Stop the experiment first</span>}
-            </span>
-          </button>
+            </button>
+          )}
         </PopoverContent>
       </Popover>
 

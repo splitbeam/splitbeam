@@ -104,7 +104,7 @@ const AlertDialogAction = React.forwardRef<
 >(({ className, loading = false, disabled, children, ...props }, ref) => (
   <AlertDialogPrimitive.Action
     ref={ref}
-    className={cn(buttonVariants({ size: "lg" }), className)}
+    className={cn(buttonVariants({ size: "lg" }), loading && "disabled:opacity-80", className)}
     disabled={disabled || loading}
     aria-busy={loading || undefined}
     {...props}

@@ -55,6 +55,9 @@ export type ExperimentSummary = {
   start_blockers: StartBlocker[];
 };
 
+/** A row from GET /projects/:id/experiments (the list adds the primary goal's name) */
+export type ExperimentListItem = ExperimentSummary & { primary_goal_name: string | null };
+
 export type Variant = {
   id: number;
   key: string;

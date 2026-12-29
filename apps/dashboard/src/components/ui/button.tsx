@@ -36,22 +36,61 @@ const buttonVariants = cva(
 )
 
 type ButtonContentProps = {
+  /** undefined = this button never loads, so no room is kept for a spinner */
   loading?: boolean
   children?: React.ReactNode
 }
 
-// The label stays mounted at zero opacity rather than being swapped out, so the
-// button keeps its resting width and its accessible name while the spinner is
-// overlaid. The wrapper mirrors the button's own flex layout so icon+label
-// spacing (and therefore the width) is identical in both states.
+// Fast actions finish before this, so they never flash a spinner
+const SPINNER_DELAY_MS = 400
+
+function useDelayedFlag(on: boolean, delayMs: number) {
+  const [shown, setShown] = React.useState(false)
+  React.useEffect(() => {
+    if (!on) {
+      setShown(false)
+      return
+    }
+    const timer = setTimeout(() => setShown(true), delayMs)
+    return () => clearTimeout(timer)
+  }, [on, delayMs])
+  return shown
+}
+
+const Spinner = () => (
+  <Loader2 className="animate-spin motion-reduce:animate-[spin_2s_linear_infinite]" aria-hidden />
+)
+
+/**
+ * Loading shows a spinner next to the label, and the button never changes size:
+ * - Leading icon (e.g. <Rocket /> Start): the spinner takes the icon's place.
+ *   Icons are 16px, the same as the spinner.
+ * - No icon: an invisible copy of "spinner + label" keeps the room for the
+ *   spinner at all times, so the box is already sized for loading.
+ */
 export function ButtonContent({ loading, children }: ButtonContentProps) {
-  if (!loading) return <>{children}</>
+  const showSpinner = useDelayedFlag(Boolean(loading), SPINNER_DELAY_MS)
+
+  if (loading === undefined) return <>{children}</>
+
+  const parts = React.Children.toArray(children)
+  const hasLeadingIcon = React.isValidElement(parts[0])
+
+  if (hasLeadingIcon) {
+    return <>{showSpinner ? [<Spinner key="spinner" />, ...parts.slice(1)] : children}</>
+  }
 
   return (
-    <>
-      <Loader2 className="absolute inset-0 m-auto animate-spin" aria-hidden />
-      <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
-    </>
+    <span className="inline-grid">
+      <span aria-hidden className="invisible col-start-1 row-start-1 inline-flex items-center gap-2">
+        <Spinner />
+        {children}
+      </span>
+      <span className="col-start-1 row-start-1 inline-flex items-center justify-center gap-2">
+        {showSpinner && <Spinner />}
+        {children}
+      </span>
+    </span>
   )
 }
 
@@ -63,11 +102,12 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+        // Loading is disabled too, but stays clearly visible (disabled alone fades to 40%)
+        className={cn(buttonVariants({ variant, size }), loading && "disabled:opacity-80", className)}
         ref={ref}
         disabled={disabled || loading}
         aria-busy={loading || undefined}

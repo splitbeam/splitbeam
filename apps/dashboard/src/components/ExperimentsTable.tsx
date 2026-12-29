@@ -10,6 +10,8 @@ import { ExperimentStatusControl } from '@/components/ExperimentStatusControl';
 import { Badge, type badgeVariants } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TabButton, TabsList } from '@/components/ui/tabs';
+import { DateTime } from '@/components/ui/date-time';
 import type { ResultSummary } from '@/lib/stats-format';
 import type { Environment } from '@/lib/types';
 
@@ -18,7 +20,7 @@ export type ExperimentRow = {
   key: string;
   name: string;
   status: ExperimentStatus;
-  conversionEvent: string | null;
+  primaryGoal: string | null;
   createdAt: string;
   result: ResultSummary;
   seed: number;
@@ -69,26 +71,17 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
         <CreateExperimentDialog projectId={projectId} environments={environments} />
       </div>
 
-      <div className="mt-6 flex items-center gap-6 border-b border-border">
+      <TabsList className="mt-6">
         {STATUS_TABS.map(({ label, status }) => {
           const count = status ? (countByStatus[status] ?? 0) : experiments.length;
-          const isActive = activeStatus === status;
           return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveStatus(status)}
-              className={`flex items-center gap-2 border-b-2 pb-3 text-sm font-medium ${isActive
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-                }`}
-            >
+            <TabButton key={label} selected={activeStatus === status} onClick={() => setActiveStatus(status)}>
               {label}
               <span className="rounded bg-secondary px-1.5 py-0.5 text-xs text-muted-foreground">{count}</span>
-            </button>
+            </TabButton>
           );
         })}
-      </div>
+      </TabsList>
 
       <Input
         type="text"
@@ -103,7 +96,7 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
           <TableHeader>
             <TableRow>
               <TableHead>Experiment</TableHead>
-              <TableHead>Conversion event</TableHead>
+              <TableHead>Primary goal</TableHead>
               <TableHead>Created</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Result</TableHead>
@@ -129,8 +122,8 @@ export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experim
                   </Link>
                   <div className="text-xs text-muted-foreground">{experiment.key}</div>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{experiment.conversionEvent || '—'}</TableCell>
-                <TableCell className="text-muted-foreground">{experiment.createdAt.slice(0, 10)}</TableCell>
+                <TableCell className="text-muted-foreground">{experiment.primaryGoal ?? '—'}</TableCell>
+                <TableCell className="text-muted-foreground"><DateTime value={experiment.createdAt} /></TableCell>
                 <TableCell>
                   <ExperimentStatusControl
                     variant="select"

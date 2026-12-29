@@ -1,10 +1,10 @@
 'use client';
 
 import type { ExperimentStatus } from '@splitbeam/assignment-engine';
-import { Check, ChevronDown, Rocket } from 'lucide-react';
+import { ChevronDown, Rocket, RotateCcw, Square, type LucideIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { STATUS_DOT_CLASS, STATUS_VARIANTS } from '@/components/stats/StatusBadge';
+import { STATUS_DOT_CLASS, STATUS_LABEL, STATUS_VARIANTS } from '@/components/stats/StatusBadge';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -28,6 +28,13 @@ const NEXT_ACTION: Record<ExperimentStatus, { label: string; next: ExperimentSta
   stopped: { label: 'Restart experiment', next: 'running' },
 };
 
+// Icon for each action in the table's status menu
+const ACTION_ICON: Record<ExperimentStatus, LucideIcon> = {
+  draft: Rocket,
+  running: Square,
+  stopped: RotateCcw,
+};
+
 // Same rule as the API: an experiment can never go back to draft
 const ALLOWED_NEXT: Record<ExperimentStatus, ExperimentStatus[]> = {
   draft: ['running'],
@@ -45,14 +52,21 @@ type ExperimentStatusControlProps = {
   startBlockers?: string[];
 };
 
-function BlockerList({ reasons }: { reasons: string[] }) {
-  if (reasons.length === 1) return <>{reasons[0]}</>;
+/** Tooltip body: a heading with the "why", then what to fix */
+function BlockerList({ reasons, restart = false }: { reasons: string[]; restart?: boolean }) {
   return (
-    <ul className="list-disc space-y-0.5 pl-4">
-      {reasons.map((reason) => (
-        <li key={reason}>{reason}</li>
-      ))}
-    </ul>
+    <div className="space-y-1 py-0.5">
+      <p className="font-medium">{restart ? "This experiment can't restart yet" : "This experiment can't start yet"}</p>
+      {reasons.length === 1 ? (
+        <p className="text-[#4B5470]">{reasons[0]}</p>
+      ) : (
+        <ul className="list-disc space-y-0.5 pl-4 text-[#4B5470]">
+          {reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -135,23 +149,21 @@ export function ExperimentStatusControl({
               aria-label={`Change status for ${experimentName}`}
               className={cn(
                 badgeVariants({ variant: STATUS_VARIANTS[status] }),
-                'group gap-2 rounded-full border border-transparent px-3 py-1.5 text-sm transition-colors',
+                'gap-2 border border-transparent px-3 py-1.5 text-sm transition-colors',
                 'hover:border-current/40 disabled:opacity-60'
               )}
             >
               <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[status])} />
-              {status}
-              <ChevronDown
-                className={cn(
-                  'h-3.5 w-3.5 shrink-0 transition-transform group-hover:rotate-180',
-                  menuOpen && 'rotate-180'
-                )}
-              />
+              {STATUS_LABEL[status]}
+              {/* Points up only while the menu is open */}
+              <ChevronDown className={cn('h-3.5 w-3.5 shrink-0 transition-transform', menuOpen && 'rotate-180')} />
             </button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-40 border-border bg-popover p-1">
-            {[status, ...ALLOWED_NEXT[status]].map((option) => {
-              const optionBlocked = option === 'running' && option !== status && startBlockers.length > 0;
+          <PopoverContent align="start" className="w-auto min-w-[200px] p-1">
+            {/* Actions, not states: "Stop experiment" says what happens, "stopped" doesn't */}
+            {ALLOWED_NEXT[status].map((option) => {
+              const optionBlocked = option === 'running' && startBlockers.length > 0;
+              const ActionIcon = ACTION_ICON[status];
 
               const item = (
                 <button
@@ -160,13 +172,12 @@ export function ExperimentStatusControl({
                   disabled={optionBlocked}
                   onClick={() => {
                     setMenuOpen(false);
-                    if (option !== status) requestStatus(option);
+                    requestStatus(option);
                   }}
-                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-50"
+                  className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/[0.06] disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', STATUS_DOT_CLASS[option])} />
-                  <span className="flex-1 text-left">{option}</span>
-                  {option === status && <Check className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                  <ActionIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  {NEXT_ACTION[status].label}
                 </button>
               );
 
@@ -179,7 +190,7 @@ export function ExperimentStatusControl({
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="right">
-                    <BlockerList reasons={startBlockers} />
+                    <BlockerList reasons={startBlockers} restart={status === 'stopped'} />
                   </TooltipContent>
                 </Tooltip>
               ) : (
@@ -195,9 +206,9 @@ export function ExperimentStatusControl({
   }
 
   const { label, next } = NEXT_ACTION[status];
-  // Starting/restarting is constructive (primary, filled); stopping halts
-  // traffic but isn't destructive to any data, so it gets a quieter
-  // primary-tinted outline instead of the same solid fill.
+  // Starting/restarting is the main action (solid primary). Stopping halts
+  // traffic but deletes nothing, so it's a calm neutral outline; only the
+  // small red square says "stop". The confirm dialog is where red gets loud.
   const isStopping = next === 'stopped';
   const blocked = next === 'running' && startBlockers.length > 0;
 
@@ -210,11 +221,17 @@ export function ExperimentStatusControl({
       variant={isStopping ? 'outline' : 'default'}
       className={
         isStopping
-          ? 'border-primary/50 text-link hover:bg-primary/10 hover:text-link'
-          : 'bg-primary/85 hover:bg-primary/95'
+          ? 'border-popover-border bg-transparent text-foreground hover:border-[hsl(228_32%_33%)] hover:bg-popover hover:text-foreground'
+          : undefined
       }
     >
       {status === 'draft' && <Rocket />}
+      {isStopping && (
+        // 16px box, the same as an icon, so the loading spinner can take its place without the button changing size
+        <span aria-hidden="true" className="flex h-4 w-4 items-center justify-center">
+          <span className="h-[10px] w-[10px] rounded-[2px] bg-destructive" />
+        </span>
+      )}
       {label}
     </Button>
   );
@@ -230,7 +247,7 @@ export function ExperimentStatusControl({
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom" align="end">
-            <BlockerList reasons={startBlockers} />
+            <BlockerList reasons={startBlockers} restart={status === 'stopped'} />
           </TooltipContent>
         </Tooltip>
       ) : (

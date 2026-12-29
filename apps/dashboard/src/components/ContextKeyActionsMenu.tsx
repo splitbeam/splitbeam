@@ -26,7 +26,7 @@ export function ContextKeyActionsMenu({
             <MoreVertical className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-56 border-border bg-popover p-1.5">
+        <PopoverContent align="end" className="w-56 p-1.5">
           <button
             type="button"
             onClick={() => {

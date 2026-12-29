@@ -13,14 +13,38 @@ type UseZodFormResult<S extends ObjectSchema> = UseFormReturn<z.input<S>, unknow
 };
 
 /**
- * Validates on first blur, then on every change once a field has been
- * touched — no red text while someone is still typing for the first time.
+ * When errors show up:
+ * - Leaving a field checks it only if the user changed it, so tabbing past an
+ *   empty field (or cancelling a dialog with an autofocused input) shows nothing.
+ * - Once a field shows an error, it re-checks on every keystroke so the error
+ *   clears as soon as it's fixed.
+ * - Submit checks everything; after that, fields re-check as you type.
+ * No red text while someone is still typing for the first time.
  */
 export function useZodForm<S extends ObjectSchema>(
   schema: S,
   options: Omit<UseFormProps<z.input<S>, unknown, z.output<S>>, 'resolver' | 'mode'> = {}
 ): UseZodFormResult<S> {
-  const form = useForm<z.input<S>, unknown, z.output<S>>({ ...options, resolver: zodResolver(schema), mode: 'onTouched' });
+  const form = useForm<z.input<S>, unknown, z.output<S>>({
+    ...options,
+    resolver: zodResolver(schema),
+    mode: 'onSubmit',
+    reValidateMode: 'onChange',
+  });
+
+  const register: typeof form.register = (name, registerOptions) =>
+    form.register(name, {
+      ...registerOptions,
+      onBlur: (event) => {
+        registerOptions?.onBlur?.(event);
+        if (form.getFieldState(name).isDirty) void form.trigger(name);
+      },
+      onChange: (event) => {
+        registerOptions?.onChange?.(event);
+        // Before the first submit, reValidateMode doesn't apply yet: re-check fields that already show an error
+        if (!form.formState.isSubmitted && form.getFieldState(name).error) void form.trigger(name);
+      },
+    });
   const fieldNames = Object.keys(schema.shape);
 
   function assignServerErrors(errors: string[]): string[] {
@@ -32,5 +56,5 @@ export function useZodForm<S extends ObjectSchema>(
     });
   }
 
-  return { ...form, assignServerErrors };
+  return { ...form, register, assignServerErrors };
 }

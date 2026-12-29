@@ -4,7 +4,7 @@ import type { ExperimentStatus, TargetingOperator, TargetingRule } from '@splitb
 import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { LockedWhileRunning } from '@/components/experiment-detail/LockedWhileRunning';
+import { LockedEditButton } from '@/components/experiment-detail/LockedEditButton';
 import { TargetingRulesEditor } from '@/components/experiment-detail/TargetingRulesEditor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -76,7 +76,11 @@ export function TargetingCard({
             <p className="mb-4 text-xs text-muted-foreground">Who is eligible to see this experiment.</p>
           </div>
           {status === 'running' ? (
-            <LockedWhileRunning />
+            <LockedEditButton
+              label="Edit targeting"
+              title="Targeting can't change while running"
+              detail="Stop the experiment to edit it."
+            />
           ) : (
             <Dialog open={open} onOpenChange={handleOpenChange}>
               <DialogTrigger asChild>

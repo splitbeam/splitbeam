@@ -28,7 +28,7 @@ export function OperatorSelect({
           <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-56 border-border bg-popover p-1.5">
+      <PopoverContent align="start" className="w-56 p-1.5">
         {options.map((operator) => (
           <button
             key={operator}
@@ -38,7 +38,7 @@ export function OperatorSelect({
               setOpen(false);
             }}
             className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm ${
-              operator === value ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'
+              operator === value ? 'bg-primary text-primary-foreground' : 'hover:bg-foreground/[0.06]'
             }`}
           >
             <span className="w-9 shrink-0 font-mono">{OPERATOR_SYMBOLS[operator]}</span>

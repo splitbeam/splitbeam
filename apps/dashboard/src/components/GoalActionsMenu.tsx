@@ -42,11 +42,11 @@ export function GoalActionsMenu(props: GoalProps) {
             <MoreVertical className="h-4 w-4" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-48 border-border bg-popover p-1">
+        <PopoverContent align="end" className="w-48 p-1">
           <button
             type="button"
             onClick={() => openDialog('rename')}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/[0.06]"
           >
             <Pencil className="h-4 w-4" />
             Rename

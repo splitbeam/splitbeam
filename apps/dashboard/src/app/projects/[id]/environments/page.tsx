@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import { PageBreadcrumb } from '@/components/PageBreadcrumb';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { getProject } from '@/lib/projects';
@@ -7,6 +6,7 @@ import type { Environment } from '@/lib/types';
 import { EnvironmentActionsMenu } from '@/components/EnvironmentActionsMenu';
 import { CopyKeyButton } from '@/components/CopyKeyButton';
 import { CreateEnvironmentForm } from '@/components/CreateEnvironmentForm';
+import { DateTime } from '@/components/ui/date-time';
 
 // Show only the start of the key, so it isn't fully visible on screen
 function maskKey(key: string) {
@@ -23,13 +23,6 @@ export default async function EnvironmentsPage({ params }: { params: Promise<{ i
 
   return (
     <div>
-      <PageBreadcrumb
-        items={[
-          { label: 'Projects', href: '/projects' },
-          { label: project.name, href: `/projects/${id}` },
-          { label: 'Environments' },
-        ]}
-      />
       <div className="flex items-center justify-between">
   <h1 className="text-2xl font-semibold tracking-tight">Environments</h1>
   {project.role === 'admin' && <CreateEnvironmentForm projectId={id} />}
@@ -61,7 +54,7 @@ export default async function EnvironmentsPage({ params }: { params: Promise<{ i
                     {env.api_key && <CopyKeyButton value={env.api_key} />}
                   </div>
                 </TableCell>
-                <TableCell>{env.created_at.slice(0, 10)}</TableCell>
+                <TableCell><DateTime value={env.created_at} /></TableCell>
                 <TableCell className="text-right">
                   {project.role === 'admin' && (
                     <EnvironmentActionsMenu projectId={id} environmentId={env.id} environmentName={env.name} apiKey={env.api_key} />

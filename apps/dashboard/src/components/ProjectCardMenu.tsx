@@ -24,7 +24,7 @@ export const ProjectCardMenu: FC<ProjectCardMenuProps> = ({ projectId, projectNa
           </button>
         </PopoverTrigger>
 
-        <PopoverContent align="end" className="w-40 border-border bg-popover p-1">
+        <PopoverContent align="end" className="w-40 p-1">
           <button
             type="button"
             onClick={() => {

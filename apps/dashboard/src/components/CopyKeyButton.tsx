@@ -3,8 +3,18 @@
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
-export function CopyKeyButton({ value }: { value: string }) {
+type CopyKeyButtonProps = {
+  value: string;
+  /**
+   * Hidden until its parent is hovered or it gets keyboard focus.
+   * The parent needs the `group` class.
+   */
+  hoverOnly?: boolean;
+};
+
+export function CopyKeyButton({ value, hoverOnly = false }: CopyKeyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -18,12 +28,23 @@ export function CopyKeyButton({ value }: { value: string }) {
       type="button"
       variant="ghost"
       size="icon"
-      className="h-7 w-7 text-muted-foreground"
+      className={cn(
+        'h-7 w-7 text-muted-foreground',
+        hoverOnly && [
+          'h-[22px] w-[22px] rounded-[5px] hover:bg-foreground/[0.08] hover:text-foreground [&_svg]:size-[14px]',
+          // Stays visible while showing the tick, even if the pointer has left
+          copied ? 'opacity-100' : 'opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100',
+        ]
+      )}
       onClick={handleCopy}
       aria-label={copied ? 'Copied' : 'Copy key'}
       title={copied ? 'Copied' : 'Copy key'}
     >
-      {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+      {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+      {/* Says "Copied" to screen readers; the icon change alone isn't announced */}
+      <span className="sr-only" aria-live="polite">
+        {copied ? 'Copied' : ''}
+      </span>
     </Button>
   );
 }
