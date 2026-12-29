@@ -7,6 +7,13 @@ import type { LoginInput, SignupInput } from './auth.schemas.ts';
 import { randomBytes } from 'node:crypto';
 import { hashToken } from './session.ts';
 import { isUniqueViolation } from '../../lib/db-errors.ts';
+import { createProjectWith } from '../projects/projects.service.ts';
+
+// "Danish Majeed" -> "Danish's project"; it can be renamed in Settings
+export function firstProjectName(name: string | null | undefined): string {
+  const firstName = name?.trim().split(/\s+/)[0];
+  return firstName ? `${firstName.slice(0, 80)}'s project` : 'My first project';
+}
 
 export async function signup(input: SignupInput) {
   const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
@@ -20,6 +27,9 @@ export async function signup(input: SignupInput) {
         [input.name, input.email, passwordHash],
       );
       const user = rows[0];
+      // Every new account starts with a project, so the dashboard never opens empty.
+      // Same transaction: if this fails, the account isn't created either.
+      await createProjectWith(client, user, firstProjectName(user.name));
       const token = await createSession(client, user.id);
       return { user, token };
     });

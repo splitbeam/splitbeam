@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { app } from '../src/app.ts';
+import { signUp } from './helpers.ts';
 
 const user = { name: 'Sam', email: 'sam@example.com', password: 'longenough' };
 
@@ -16,6 +17,13 @@ describe('auth', () => {
     const me = await agent.get('/auth/me');
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe('sam@example.com');
+  });
+
+  it('creates a first project, with the new user as admin', async () => {
+    const agent = await signUp('Jon Smith', 'jon@example.com');
+    const { projects } = (await agent.get('/projects').expect(200)).body;
+    expect(projects).toHaveLength(1);
+    expect(projects[0]).toMatchObject({ name: "Jon's project", role: 'admin' });
   });
 
   it('rejects /auth/me without a session', async () => {

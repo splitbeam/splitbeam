@@ -11,9 +11,20 @@ import { useZodForm } from '@/hooks/useZodForm';
 import { createGoalSchema, goalKeyFromName } from '@/lib/validation/goal';
 import { GOAL_KEY_MAX, GOAL_NAME_MAX } from '@/lib/validation/limits';
 
-export function CreateGoalForm({ projectId }: { projectId: string }) {
+export function CreateGoalForm({
+  projectId,
+  open: openProp,
+  onOpenChange,
+}: {
+  projectId: string;
+  /** Pass open + onOpenChange to open it from elsewhere (the setup guide); then it renders no button of its own */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : ownOpen;
   const [keyEdited, setKeyEdited] = useState(false);
   const { register, handleSubmit, reset, watch, setValue, formState, assignServerErrors } = useZodForm(createGoalSchema, {
     defaultValues: { name: '', key: '' },
@@ -22,7 +33,8 @@ export function CreateGoalForm({ projectId }: { projectId: string }) {
   const { run, pending, error, clearErrors } = useApiRequest();
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
+    if (controlled) onOpenChange?.(next);
+    else setOwnOpen(next);
     if (!next) {
       reset();
       setKeyEdited(false);
@@ -45,9 +57,11 @@ export function CreateGoalForm({ projectId }: { projectId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button type="button">New goal</Button>
-      </DialogTrigger>
+      {!controlled && (
+        <DialogTrigger asChild>
+          <Button type="button">New goal</Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="flex max-h-[85vh] w-full max-w-4xl flex-col gap-0 overflow-hidden border-border bg-card p-0">
         <DialogHeader className="shrink-0 border-b border-border px-10 py-6">
           <DialogTitle>New goal</DialogTitle>
