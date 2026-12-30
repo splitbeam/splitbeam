@@ -1,6 +1,6 @@
 'use client';
 
-import { FlaskConical, Home, KeyRound, Settings, Tags, Target, type LucideIcon } from 'lucide-react';
+import { FlaskConical, History, Home, KeyRound, Settings, Tags, Target, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { FC, ReactNode } from 'react';
@@ -52,6 +52,7 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
     { label: 'Context keys', href: `${basePath}/context-keys`, icon: Tags },
     { label: 'Environments', href: `${basePath}/environments`, icon: KeyRound },
     { label: 'Goals', href: `${basePath}/goals`, icon: Target },
+    { label: 'Activity', href: `${basePath}/activity`, icon: History },
   ];
 
   return (

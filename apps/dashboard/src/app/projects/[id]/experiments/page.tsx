@@ -5,8 +5,18 @@ import { getProject } from '@/lib/projects';
 import type { Environment, ExperimentListItem } from '@/lib/types';
 import { startBlockerMessages } from '@/lib/start-blockers';
 
-export default async function ExperimentsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+const STATUSES = ['running', 'draft', 'stopped'] as const;
+
+export default async function ExperimentsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const [{ id }, { status }] = await Promise.all([params, searchParams]);
+  // Anything else (or nothing) opens the "All" tab
+  const initialStatus = STATUSES.find((value) => value === status) ?? null;
  const [project, { experiments }, { environments }] = await Promise.all([
   getProject(id),
   api<{ experiments: ExperimentListItem[] }>(`/projects/${id}/experiments`),
@@ -31,7 +41,7 @@ export default async function ExperimentsPage({ params }: { params: Promise<{ id
 
   return (
     <div>
-      <ExperimentsTable projectId={id} experiments={rows} environments={environments} />
+      <ExperimentsTable projectId={id} experiments={rows} environments={environments} initialStatus={initialStatus} />
     </div>
   );
 }
