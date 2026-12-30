@@ -28,10 +28,14 @@ import { startBlockerMessages } from '@/lib/start-blockers';
 
 export default async function ExperimentDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; experimentId: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const { id: projectId, experimentId } = await params;
+  const [{ id: projectId, experimentId }, { tab }] = await Promise.all([params, searchParams]);
+  // ?tab=results opens the Results tab (Overview's "View results" links here)
+  const initialTab = tab === 'results' ? 'results' : 'overview';
   const [project, experiment, { contextKeys }, { goals: projectGoals },results] = await Promise.all([
     getProject(projectId),
     getExperiment(projectId, experimentId),
@@ -111,7 +115,7 @@ const progress = analysis ? sampleProgress(analysis, controlKey) : null;
         )}
       </div>
 
-      <Tabs defaultValue="overview" className="mt-6">
+      <Tabs defaultValue={initialTab} className="mt-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="results">Results</TabsTrigger>

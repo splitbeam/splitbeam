@@ -55,6 +55,18 @@ export type ExperimentSummary = {
   start_blockers: StartBlocker[];
 };
 
+/** One row of GET /projects/:id/audit-logs (newest first) */
+export type AuditLog = {
+  id: number;
+  user_email: string | null;
+  action: 'create' | 'update' | 'delete';
+  entity_type: string;
+  entity_id: number | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  created_at: string;
+};
+
 /** A row from GET /projects/:id/experiments (the list adds the primary goal's name) */
 export type ExperimentListItem = ExperimentSummary & { primary_goal_name: string | null };
 

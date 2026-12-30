@@ -27,7 +27,13 @@ export type ExperimentRow = {
   startBlockers: string[];
 };
 
-type ExperimentsTableProps = { projectId: string; experiments: ExperimentRow[]; environments: Environment[] };
+type ExperimentsTableProps = {
+  projectId: string;
+  experiments: ExperimentRow[];
+  environments: Environment[];
+  /** Tab to open on, from ?status= (the Overview status line links here) */
+  initialStatus?: ExperimentStatus | null;
+};
 
 const STATUS_TABS: { label: string; status: ExperimentStatus | null }[] = [
   { label: 'All Experiments', status: null },
@@ -43,8 +49,8 @@ const RESULT_VARIANTS: Record<ResultSummary['tone'], VariantProps<typeof badgeVa
   'no-data': 'neutral',
 };
 
-export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experiments, environments }) => {
-  const [activeStatus, setActiveStatus] = useState<ExperimentStatus | null>(null);
+export const ExperimentsTable: FC<ExperimentsTableProps> = ({ projectId, experiments, environments, initialStatus = null }) => {
+  const [activeStatus, setActiveStatus] = useState<ExperimentStatus | null>(initialStatus);
   const [search, setSearch] = useState('');
 
   const countByStatus = useMemo(() => {
