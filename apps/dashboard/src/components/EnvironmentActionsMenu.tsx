@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { RegenerateKeyDialog } from '@/components/RegenerateKeyDialog';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { menuItemVariants } from '@/components/ui/menu-item';
 
 export function EnvironmentActionsMenu({
   projectId,
@@ -41,9 +42,9 @@ export function EnvironmentActionsMenu({
                   setCopied(false); // reset for next time
                 }, 1000);
               }}
-              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
+              className={menuItemVariants()}
             >
-              {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Copied' : 'Copy key'}
             </button>
           )}
@@ -54,7 +55,7 @@ export function EnvironmentActionsMenu({
               setMenuOpen(false);
               setRegenerateOpen(true);
             }}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+            className={menuItemVariants({ variant: 'destructive' })}
           >
             <RefreshCw className="h-4 w-4" />
             Regenerate key

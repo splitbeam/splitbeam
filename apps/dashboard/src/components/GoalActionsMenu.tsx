@@ -22,6 +22,7 @@ import { useApiRequest } from '@/hooks/useApiRequest';
 import { useZodForm } from '@/hooks/useZodForm';
 import { createGoalSchema } from '@/lib/validation/goal';
 import { GOAL_NAME_MAX } from '@/lib/validation/limits';
+import { menuItemVariants } from '@/components/ui/menu-item';
 
 type GoalProps = { projectId: string; goalId: number; goalName: string };
 
@@ -46,7 +47,7 @@ export function GoalActionsMenu(props: GoalProps) {
           <button
             type="button"
             onClick={() => openDialog('rename')}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/[0.06]"
+            className={menuItemVariants()}
           >
             <Pencil className="h-4 w-4" />
             Rename
@@ -55,7 +56,7 @@ export function GoalActionsMenu(props: GoalProps) {
           <button
             type="button"
             onClick={() => openDialog('delete')}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+            className={menuItemVariants({ variant: 'destructive' })}
           >
             <Trash2 className="h-4 w-4" />
             Delete
@@ -183,7 +184,7 @@ function DeleteGoalDialog({ projectId, goalId, goalName, open, onOpenChange }: D
           <AlertDialogAction
             loading={pending}
             onClick={handleConfirm}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive-fill text-white hover:bg-destructive-fill/90"
           >
             Delete
           </AlertDialogAction>

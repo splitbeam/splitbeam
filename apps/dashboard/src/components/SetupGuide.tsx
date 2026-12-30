@@ -3,12 +3,12 @@
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FC } from 'react';
+import { useEffect, useState, type FC } from 'react';
 import { CreateExperimentDialog } from '@/components/CreateExperimentDialog';
 import { CreateGoalForm } from '@/components/CreateGoalForm';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { setupGuideHiddenCookie, type SetupProgress } from '@/lib/setup-guide';
+import { setupGuideHiddenCookie, setupGuideSeenCookie, type SetupProgress } from '@/lib/setup-guide';
 import type { Environment } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -30,6 +30,15 @@ export const SetupGuide: FC<SetupGuideProps> = ({ projectId, environments, progr
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [dialog, setDialog] = useState<'goal' | 'experiment' | null>(null);
+
+  // First visit to a new project: open by itself, once. It stays open until the
+  // person clicks a step, clicks outside or presses Esc (no timer: people read at their own pace).
+  useEffect(() => {
+    const seen = setupGuideSeenCookie(projectId);
+    if (document.cookie.split('; ').some((cookie) => cookie.startsWith(`${seen}=`))) return;
+    document.cookie = `${seen}=1; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    setOpen(true);
+  }, [projectId]);
 
   const base = `/projects/${projectId}`;
   const steps: Step[] = [
@@ -84,7 +93,7 @@ export const SetupGuide: FC<SetupGuideProps> = ({ projectId, environments, progr
           </button>
         </PopoverTrigger>
 
-        <PopoverContent side="right" align="end" sideOffset={12} className="w-[300px] p-3.5">
+        <PopoverContent side="right" align="end" sideOffset={20} className="w-[300px] p-3.5">
           <div className="flex items-center justify-between">
             <p className="text-base font-semibold">Get started</p>
             <span className="text-xs text-muted-foreground">

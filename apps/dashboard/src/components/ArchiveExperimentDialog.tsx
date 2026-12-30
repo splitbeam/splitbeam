@@ -66,7 +66,7 @@ export function ArchiveExperimentDialog({
           <AlertDialogAction
             loading={pending}
             onClick={handleConfirm}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive-fill text-white hover:bg-destructive-fill/90"
           >
             Archive
           </AlertDialogAction>

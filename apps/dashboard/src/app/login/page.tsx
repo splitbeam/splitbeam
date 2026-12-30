@@ -25,7 +25,7 @@ export default function LoginPage() {
     const body = await run(
       '/api/auth/login',
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) },
-      'Login failed',
+      'Sign in failed',
       assignServerErrors
     );
     if (!body) return;
@@ -38,7 +38,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Log in to your splitbeam account."
+      subtitle="Sign in to your splitbeam account."
       brandTitle={
         <>
           Split your traffic.
@@ -67,7 +67,7 @@ export default function LoginPage() {
         {error && <p className="text-sm text-destructive">{error}</p>}
         {/* Stays in the loading state through the redirect after a successful submit. */}
         <Button type="submit" loading={pending || redirecting} className="h-[44px] w-full text-[15px]">
-          Log in
+          Sign in
         </Button>
       </form>
       <p className="mt-6 text-center text-[14px] text-muted-foreground">

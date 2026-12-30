@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DuplicateExperimentDialog } from '@/components/DuplicateExperimentDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { menuItemVariants } from '@/components/ui/menu-item';
 
 export function ExperimentActionsMenu({
   projectId,
@@ -44,7 +45,7 @@ export function ExperimentActionsMenu({
               setMenuOpen(false);
               setActiveDialog('duplicate');
             }}
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors hover:bg-foreground/[0.06]"
+            className={menuItemVariants()}
           >
             <Copy className="h-4 w-4" />
             Duplicate
@@ -80,7 +81,7 @@ export function ExperimentActionsMenu({
                 setMenuOpen(false);
                 setActiveDialog('archive');
               }}
-              className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
+              className={menuItemVariants({ variant: 'destructive' })}
             >
               <Archive className="h-4 w-4" />
               Archive

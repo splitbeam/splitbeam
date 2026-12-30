@@ -100,7 +100,7 @@ export const DeleteProjectDialog: FC<DeleteProjectDialogProps> = ({
               disabled={!canDelete}
               loading={pending}
               onClick={handleActionClick}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-destructive-fill text-white hover:bg-destructive-fill/90"
             >
               Delete project
             </AlertDialogAction>
