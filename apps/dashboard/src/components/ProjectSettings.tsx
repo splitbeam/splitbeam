@@ -92,28 +92,33 @@ export const ProjectSettings: FC<ProjectSettingsProps> = ({ projectId, projectNa
         </div>
       </form>
 
-      <section aria-labelledby="delete-project" className="rounded-lg border border-destructive/35 bg-destructive/[0.04]">
-        <div className="flex items-center justify-between gap-6 px-6 py-5">
-          <div>
-            <h2 id="delete-project" className="text-lg font-semibold">
-              Delete project
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Deletes {projectName} with all its experiments, goals, environments and recorded data. This can&apos;t be
-              undone.
-            </p>
+      {/* GitHub-style danger zone: the normal card colour, with a solid red border instead of a red tint */}
+      <section aria-labelledby="danger-zone" className="pt-2">
+        <h2 id="danger-zone" className="mb-3 text-lg font-semibold">
+          Danger zone
+        </h2>
+        <div className="rounded-lg border border-destructive-fill bg-card">
+          <div className="flex items-center justify-between gap-6 px-6 py-[18px]">
+            <div>
+              <h3 className="text-base font-semibold">Delete this project</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Deletes {projectName} with all its experiments, goals, environments and recorded data. This can&apos;t
+                be undone.
+              </p>
+            </div>
+            <AdminOnly isAdmin={isAdmin}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!isAdmin}
+                onClick={() => setDeleteOpen(true)}
+                // Neutral at rest, solid red on hover: the same as Delete in the ⋮ menus
+                className="shrink-0 border-popover-border bg-popover text-destructive hover:border-destructive-fill hover:bg-destructive-fill hover:text-white"
+              >
+                Delete this project
+              </Button>
+            </AdminOnly>
           </div>
-          <AdminOnly isAdmin={isAdmin}>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!isAdmin}
-              onClick={() => setDeleteOpen(true)}
-              className="shrink-0 border-destructive/50 bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
-            >
-              Delete project
-            </Button>
-          </AdminOnly>
         </div>
       </section>
 

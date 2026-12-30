@@ -21,7 +21,7 @@ export function AuthLayout({
   brandTitle: ReactNode;
   brandText: string;
   showcase: ReactNode;
-  /** Optional link shown at the top right of the form side (e.g. "Already have an account? Log in") */
+  /** Optional link shown at the top right of the form side (e.g. "Already have an account? Sign in") */
   topLink?: ReactNode;
   children: ReactNode;
 }) {

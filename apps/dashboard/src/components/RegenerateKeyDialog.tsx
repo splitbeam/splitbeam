@@ -63,7 +63,7 @@ export function RegenerateKeyDialog({
           <AlertDialogAction
             loading={pending}
             onClick={handleConfirm}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive-fill text-white hover:bg-destructive-fill/90"
           >
             Regenerate
           </AlertDialogAction>

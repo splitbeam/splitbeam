@@ -57,7 +57,7 @@ export default function SignupPage() {
         <>
           Already have an account?{' '}
           <a href="/login" className="font-medium text-link hover:underline">
-            Log in
+            Sign in
           </a>
         </>
       }

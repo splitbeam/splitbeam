@@ -4,6 +4,8 @@ import { FlaskConical, Home, KeyRound, Settings, Tags, Target, type LucideIcon }
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { FC, ReactNode } from 'react';
+import { AccountMenu } from '@/components/AccountMenu';
+import { Logo } from '@/components/Logo';
 import { ProjectSwitcher } from '@/components/ProjectSwitcher';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +19,7 @@ type ProjectSidebarProps = {
   projects: ProjectSidebarProject[];
   /** "Get started", shown above Settings until setup is done */
   setupGuide?: ReactNode;
+  user: { name: string; email: string };
 };
 
 const NavLink: FC<{ item: NavItem; pathname: string }> = ({ item: { label, href, icon: Icon, exact }, pathname }) => {
@@ -39,7 +42,7 @@ const NavLink: FC<{ item: NavItem; pathname: string }> = ({ item: { label, href,
   );
 };
 
-export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName, projects, setupGuide }) => {
+export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName, projects, setupGuide, user }) => {
   const pathname = usePathname();
   const basePath = `/projects/${projectId}`;
 
@@ -52,7 +55,10 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
   ];
 
   return (
-    <aside className="flex w-[256px] shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 py-4">
+    <aside className="flex w-[256px] shrink-0 flex-col overflow-y-auto border-r border-border bg-sidebar px-3 pb-3 pt-[18px]">
+      <Link href="/projects" aria-label="Splitbeam home" className="mb-[18px] self-start rounded-md px-2 text-foreground">
+        <Logo />
+      </Link>
       <ProjectSwitcher projects={projects} currentProjectId={projectId} currentProjectName={projectName} />
 
       <nav className="mt-6 flex flex-1 flex-col gap-1">
@@ -65,6 +71,9 @@ export const ProjectSidebar: FC<ProjectSidebarProps> = ({ projectId, projectName
           {setupGuide}
           <div className="border-t border-border pt-3">
             <NavLink item={{ label: 'Settings', href: `${basePath}/settings`, icon: Settings }} pathname={pathname} />
+          </div>
+          <div className="mt-1.5 border-t border-border pt-2">
+            <AccountMenu name={user.name} email={user.email} />
           </div>
         </div>
       </nav>

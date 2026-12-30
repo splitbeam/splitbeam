@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { DeleteContextKeyButton } from '@/components/DeleteContextKeyButton';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { menuItemVariants } from '@/components/ui/menu-item';
 
 export function ContextKeyActionsMenu({
   projectId,
@@ -33,7 +34,7 @@ export function ContextKeyActionsMenu({
               setMenuOpen(false);
               setDeleteOpen(true);
             }}
-            className="flex w-full items-center rounded-md px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive hover:text-white"
+            className={menuItemVariants({ variant: 'destructive' })}
           >
             Delete
           </button>

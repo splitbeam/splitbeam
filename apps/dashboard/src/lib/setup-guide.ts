@@ -6,6 +6,9 @@ import type { ExperimentStatus } from '@splitbeam/assignment-engine';
 /** A cookie (not localStorage) so the server already knows to leave the guide out: no flash on load */
 export const setupGuideHiddenCookie = (projectId: string) => `sb_setup_guide_hidden_${projectId}`;
 
+/** Set the first time the guide opens by itself, so it only does that once per project */
+export const setupGuideSeenCookie = (projectId: string) => `sb_setup_guide_seen_${projectId}`;
+
 export type SetupProgress = {
   hasGoal: boolean;
   hasExperiment: boolean;

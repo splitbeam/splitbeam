@@ -12,7 +12,7 @@ export function LogoMark({ size = 24, ...props }: { size?: number } & SVGProps<S
   );
 }
 
-/** Mark + name, for the top bar and the login pages */
+/** Mark + name, for the sidebar and the sign-in pages */
 export function Logo({ size = 24, className }: { size?: number; className?: string }) {
   return (
     <span className={`flex items-center gap-2 ${className ?? ''}`}>

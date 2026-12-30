@@ -129,7 +129,7 @@ export function ExperimentStatusControl({
           <AlertDialogAction
             loading={pending}
             onClick={handleConfirmStop}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive-fill text-white hover:bg-destructive-fill/90"
           >
             Stop experiment
           </AlertDialogAction>

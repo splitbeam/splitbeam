@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { CreateProjectForm } from '@/components/CreateProjectForm';
+import { Logo } from '@/components/Logo';
+import { SignOutButton } from '@/components/SignOutButton';
 import { api } from '@/lib/api';
 import { getCurrentUser } from '@/lib/auth';
 import { LAST_PROJECT_COOKIE } from '@/lib/last-project';
@@ -31,7 +33,16 @@ export default async function ProjectsPage() {
   if (target) redirect(`/projects/${target.id}`);
 
   return (
-    <main className="flex flex-1 items-center justify-center overflow-y-auto px-6 py-12">
+    <main className="flex flex-1 flex-col overflow-y-auto px-10 py-7">
+      {/* No sidebar on this screen, so the logo and Sign out sit at the top */}
+      <div className="flex items-center justify-between">
+        <Logo />
+        <div className="flex items-center gap-3.5 text-[13px] text-muted-foreground">
+          {user.email}
+          <SignOutButton />
+        </div>
+      </div>
+      <div className="flex flex-1 items-center justify-center py-12">
       <div className="w-full max-w-[420px]">
         <h1 className="text-[26px] font-semibold tracking-tight">Create a project</h1>
         <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
@@ -40,6 +51,7 @@ export default async function ProjectsPage() {
         <div className="mt-7">
           <CreateProjectForm />
         </div>
+      </div>
       </div>
     </main>
   );
